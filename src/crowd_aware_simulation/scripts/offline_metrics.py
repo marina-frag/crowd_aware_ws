@@ -603,6 +603,7 @@ def clustering_metrics(groups, settings, costmaps, footprint, duration_s, seed=0
             'completeness_before_min_span_fraction': raw_frames / labelled_frames if labelled_frames else None,
             'completeness_class_cut_fraction': classes_cut / classes_judged if classes_judged else None,
             'labelled_clusters': clusters_total,
+            'clusters_per_frame_mean': mean([float(c) for _, c in counts]),  # all frames, incl. 0 clusters
             'count_changes_per_min': changes / minutes if minutes else None,
             'flicker_per_min': flicker / minutes if minutes else None,
             'stability_ari_mean': mean(ari_values),

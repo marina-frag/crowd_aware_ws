@@ -42,5 +42,17 @@ shared_common:
   intent.sigma_min: 0.03
   intent.min_confidence: 0.0
   inplace_via_collision_monitor: true
+  # User-heading safety filter (dynamic only; fixed stays upstream).
+  # max |end heading of a path - user heading| in rad; 0 = off. Without user_pose_topic
+  # (or with a stale pose) the robot heading is used, i.e. a bound on the turn per path.
+  max_heading_deviation:
+    when_true: 0.0
+    when_false: 0.0
+  # false: in-place rotation only with a fresh user pose and within the bound.
+  allow_inplace_rotation:
+    when_true: true
+    when_false: true
+  user_pose_topic: ''   # geometry_msgs/PoseStamped in the odom frame (next stage: user behind the robot)
+  user_pose_timeout: 0.5
   intent_reference_radius:
     when_false: 0.0

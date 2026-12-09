@@ -192,7 +192,9 @@ SAFETY_NOTE = ('Not computed for SCAND: the pose replays the Jackal recording (u
                'correspondence and selection metrics are meaningful.')
 SAFETY_KEYS = ('personal_zone_time_s', 'personal_zone_fraction', 'personal_zone_path_m', 'personal_zone_path_fraction',
                'minimum_human_center_distance_m', 'mean_human_center_distance_m',
-               'minimum_obstacle_distance_m', 'mean_obstacle_distance_m')
+               'minimum_obstacle_distance_m', 'mean_obstacle_distance_m',
+               'minimum_human_footprint_clearance_m', 'mean_human_footprint_clearance_m',
+               'personal_zone_footprint_time_s')
 
 
 def suppress_safety(result):
@@ -279,7 +281,7 @@ def evaluate_main():
         replay.get('absolute_start') and result['complete_window'] and
         result['collision_episodes'] is not None and result['standstill_while_requested_s'] is not None)
     result['schema_version']=10
-    result['additional_metrics'] = (extra.result(metric.start,duration,dest)
+    result['additional_metrics'] = (extra.result(metric.start,duration,dest,footprint=collector.footprint())
         if metric.start is not None and duration > 0 else {'all_metrics_available':False,'error':'No evaluation window'})
     if metric.start is not None and duration > 0:
         step=extra.settings['grid_step_s']
@@ -417,6 +419,50 @@ def nearest(xy, centers):
     return min(math.hypot(xy[0]-x, xy[1]-y) for x,y in centers)
 
 
+HUMAN_CLEARANCE_DEFINITION = (
+    'Footprint-to-human-surface clearance (nearest human): distance from the robot footprint box '
+    '(xmin, xmax, ymin, ymax in the odometry child frame, from shared_controller footprint) to the HuNav '
+    'agent center, minus the agent radius from /human_states. Negative = overlap of the footprint with the '
+    'agent disc. Minimum at all observed odom/human update times, mean over the grid while humans exist.')
+
+
+def footprint_clearance(pose, footprint, centers, radii):
+    """Smallest (box-to-center distance - radius) over humans; pose = (x, y, yaw) of the base frame."""
+    xmin, xmax, ymin, ymax = footprint
+    c, s = math.cos(pose[2]), math.sin(pose[2])
+    best = math.inf
+    for (hx, hy), r in zip(centers, radii):
+        dx, dy = hx-pose[0], hy-pose[1]
+        px, py = c*dx+s*dy, -s*dx+c*dy
+        ex, ey = max(xmin-px, 0., px-xmax), max(ymin-py, 0., py-ymax)
+        best = min(best, math.hypot(ex, ey)-r)
+    return best
+
+
+def human_clearance_metrics(odom_rows, human_rows, footprint, times, weights, start, duration,
+                            odom_timeout, human_timeout, zone_m):
+    """odom_rows (t, x, y, yaw); human_rows (t, centers, radii)."""
+    odom, human = Series(odom_rows), Series(human_rows)
+    grid = []; zone = 0.
+    for t, w in zip(times, weights):
+        o, h = odom.at(t, odom_timeout), human.at(t, human_timeout)
+        d = footprint_clearance(o[1:4], footprint, h[1], h[2]) if o is not None and h is not None and h[1] else None
+        if d is not None and d < zone_m: zone += w
+        grid.append(d)
+    known = []
+    for t in sorted(set(odom.times+human.times)):
+        if not start <= t < start+duration: continue
+        o, h = odom.at(t, odom_timeout), human.at(t, human_timeout)
+        if o is not None and h is not None and h[1]:
+            known.append(footprint_clearance(o[1:4], footprint, h[1], h[2]))
+    return {'minimum_human_footprint_clearance_m': min(known) if known else None,
+            'mean_human_footprint_clearance_m': weighted_mean(grid, weights),
+            'personal_zone_footprint_time_s': zone,
+            'personal_zone_footprint_m': zone_m,
+            'human_footprint': list(footprint),
+            'human_clearance_definition': HUMAN_CLEARANCE_DEFINITION}, grid
+
+
 # DWAL per-path diagnostic codes (clustering diagnostics topics; see plot.py).
 DIAGNOSTIC_CODES = {-1: 'invalid_or_filtered', -2: 'braking_rejected', -3: 'outside_slice', -4: 'min_span_rejected'}
 
@@ -459,7 +505,7 @@ def curvature(v, w, threshold):
 class AdditionalMetrics:
     def __init__(self, cfg, settings):
         self.cfg, self.settings = cfg, settings
-        self.odom = []; self.motion_rows = []; self.reference = []; self.humans = []
+        self.odom = []; self.motion_rows = []; self.reference = []; self.humans = []; self.human_bodies = []
         self.scans = []; self.scan_points = []; self.diagnostic_rows = {}
         self.selected = []; self.proposals = {'shared': [], 'human': []}
         self.static = {}; self.base_frame = None
@@ -513,13 +559,15 @@ class AdditionalMetrics:
         if frame(msg.header.frame_id) != frame(self.cfg.get('global_frame','odom')):
             self.rejected_frames['human_states'] = self.rejected_frames.get('human_states',0)+1
             return
-        centers = []
+        centers = []; radii = []
         for agent in msg.agents:
             p = agent.position.position
             if not finite(p.x,p.y): return  # invalid human is not an empty crowd
             centers.append((p.x,p.y))
+            radii.append(float(agent.radius) if finite(agent.radius) and agent.radius > 0 else 0.)
             self.human_names.add(agent.name)
         self.humans.append((now,centers))
+        self.human_bodies.append((now,centers,radii))
 
     def scan(self, now, msg):
         import numpy as np
@@ -628,7 +676,7 @@ class AdditionalMetrics:
                 'samples': len(k_diff),
                 'definition': 'Selected command vs reference command on the grid: |w/v selected - w/v reference| when both |v| exceed reference_motion_threshold_mps; speed ratio v_selected/v_reference when the reference moves forward.'}}
 
-    def result(self, start, duration, dest):
+    def result(self, start, duration, dest, footprint=None):
         cfg,s = self.cfg,self.settings
         minimum = cfg.get('minimum_coverage_fraction',.95)
         odom_timeout, scan_timeout = cfg['odom_timeout_s'], cfg.get('scan_timeout_s', 0.5)
@@ -694,6 +742,11 @@ class AdditionalMetrics:
             h = human.at(b[0],s['human_timeout_s'])
             if h is not None and h[1] and nearest(b[1:3],h[1]) < zone_radius: zone_path += step
         obstacle = obstacle_metrics(self.scans, times, weights, start, duration, scan_timeout, minimum)
+        clearance_fields, clearance_grid = human_clearance_metrics(
+            self.odom, self.human_bodies, footprint, times, weights, start, duration, odom_timeout,
+            s['human_timeout_s'], s.get('personal_zone_footprint_m', 0.5)) if footprint else ({}, [None]*len(times))
+        if not human_ok:
+            clearance_fields = {k: (None if k in SAFETY_KEYS else v) for k, v in clearance_fields.items()}
         scan_ok = obstacle['scan_ok']
         proposed = self.proposed_paths(times, start, duration, odom_timeout, scan_timeout)
         diagnostics = {topic: diagnostic_summary(rows,start,duration)
@@ -710,6 +763,7 @@ class AdditionalMetrics:
             'minimum_human_center_distance_m': min(known_distances) if human_ok and known_distances else None,
             'mean_human_center_distance_m': weighted_mean(distances,weights) if human_ok else None,
             'human_geometry_definition': 'Planar odometry-origin to HuNav-agent-center distance (nearest human). Minimum at all observed odom/human update times, mean over the grid while humans exist; NOT footprint clearance.',
+            **clearance_fields,
             'human_joint_coverage_fraction': exposure_coverage,
             'observed_time_with_humans_s': active_human,
             **obstacle['fields'],
@@ -727,9 +781,10 @@ class AdditionalMetrics:
         with (Path(dest)/'additional_timeline.csv').open('w',newline='') as stream:
             writer = csv.writer(stream)
             writer.writerow(['time_s','dt_s','linear_velocity_mps','angular_velocity_radps','human_center_distance_m',
-                             'obstacle_distance_m','reference_linear_mps','reference_angular_radps'])
-            for t,w,v,a,d,b,r in zip(times,weights,velocities,angular,distances,obstacle['grid'],references):
-                writer.writerow([t,w,v,a,d,b,r[1] if r else None,r[2] if r else None])
+                             'obstacle_distance_m','reference_linear_mps','reference_angular_radps',
+                             'human_footprint_clearance_m'])
+            for t,w,v,a,d,b,r,c in zip(times,weights,velocities,angular,distances,obstacle['grid'],references,clearance_grid):
+                writer.writerow([t,w,v,a,d,b,r[1] if r else None,r[2] if r else None,c])
         result['all_metrics_available'] = bool(human_ok and known_distances and scan_ok and
             all(v is not None for k,v in smooth_results.items() if not k.endswith('coverage_fraction')))
         return result
@@ -787,6 +842,45 @@ def obstacle_main(runs):
     if failed: raise SystemExit(f'{failed} runs failed (left unchanged)')
 
 
+def human_clearance_main(runs):
+    """Add only the footprint-to-human clearance fields to existing metrics.json files
+    (reads /odom and /human_states). Every other metric stays as it was."""
+    failed = 0
+    for run in runs:
+        try:
+            bag, cfg = locate(run)
+            path = bag.parent/'analysis_v3'/'metrics.json'
+            data = json.loads(path.read_text())
+            x = data.get('additional_metrics', {})
+            if str(cfg.get('scenario', '')).startswith('scand:') or 'human_joint_coverage_fraction' not in x:
+                print(f'skip {bag.parent.name}: SCAND or no additional metrics'); continue
+            start, duration = data.get('window_start_sim_s'), cfg.get('duration_s')
+            if start is None or not duration: print(f'skip {bag.parent.name}: no window'); continue
+            s = load_settings()
+            dt = s['grid_step_s']
+            times = [start+i*dt for i in range(int(math.ceil(duration/dt)))]
+            weights = [min(dt, start+duration-t) for t in times]
+            extra = AdditionalMetrics(cfg, s)
+            t = cfg['topics']; human_topic = t.get('human_states', '/human_states')
+            for now, topic, msg in events(str(bag.parent), {t['odom'], human_topic}):
+                if topic == t['odom']: extra.odometry(now, msg)
+                else: extra.human_states(now, msg)
+            footprint = Collector(cfg, bag.parent).footprint()
+            fields, _ = human_clearance_metrics(extra.odom, extra.human_bodies, footprint, times, weights, start,
+                duration, cfg['odom_timeout_s'], s['human_timeout_s'], s.get('personal_zone_footprint_m', 0.5))
+            if x.get('human_joint_coverage_fraction', 0) < cfg.get('minimum_coverage_fraction', .95):
+                fields = {k: (None if k in SAFETY_KEYS else v) for k, v in fields.items()}
+            x.update(fields)
+            path.write_text(json.dumps(data, indent=2, allow_nan=False))
+            print(f"ok {bag.parent.name}: min {fields['minimum_human_footprint_clearance_m']} "
+                  f"mean {fields['mean_human_footprint_clearance_m']} "
+                  f"(center min {x.get('minimum_human_center_distance_m')})", flush=True)
+        except Exception as error:
+            failed += 1
+            print(f'FAILED {run}: {error}', flush=True)
+    if failed: raise SystemExit(f'{failed} runs failed (left unchanged)')
+
+
 # --- Command line: export all metrics and validity flags without treating unavailable
 # values as zero.
 def main():
@@ -800,9 +894,13 @@ def main():
     evaluate.add_argument('--metrics', choices=['all', 'path_deviation'], default='all')
     obstacle = subparsers.add_parser('obstacle', help='rewrite only the obstacle distance of evaluated runs')
     obstacle.add_argument('runs', nargs='+')
+    clearance = subparsers.add_parser('human_clearance', help='add footprint-to-human clearance to evaluated runs')
+    clearance.add_argument('runs', nargs='+')
     args = parser.parse_args()
     if args.command == 'obstacle':
         return obstacle_main(args.runs)
+    if args.command == 'human_clearance':
+        return human_clearance_main(args.runs)
     import sys
     sys.argv = [sys.argv[0], args.bag]
     if args.duration is not None: sys.argv += ['--duration', str(args.duration)]

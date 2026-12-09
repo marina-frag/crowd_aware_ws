@@ -28,6 +28,7 @@ the median difference. SCAND runs are not paired (one recording per run).
 import argparse
 import csv
 import json
+import math
 import os
 import random
 import subprocess
@@ -166,6 +167,9 @@ def rows_for(run, data):
         'zone_path_m': x.get('personal_zone_path_m'), 'zone_path_fraction': x.get('personal_zone_path_fraction'),
         'path_length_m': x.get('path_length_m'),
         'human_min_m': x.get('minimum_human_center_distance_m'), 'human_mean_m': x.get('mean_human_center_distance_m'),
+        # footprint-to-human-surface clearance (evaluation.py human_clearance); None for runs not yet updated
+        'hfp_min_m': x.get('minimum_human_footprint_clearance_m'), 'hfp_mean_m': x.get('mean_human_footprint_clearance_m'),
+        'hfp_zone_s': x.get('personal_zone_footprint_time_s'),
         'obstacle_min_m': x.get('minimum_obstacle_distance_m'), 'obstacle_mean_m': x.get('mean_obstacle_distance_m'),
         'obstacle_version': obstacle_version(data), 'scan_clear_fraction': x.get('scan_clear_fraction')}
     if values['obstacle_version'] < OBSTACLE_VERSION:  # old definition: never mix the two
@@ -193,7 +197,7 @@ def rows_for(run, data):
     values['cost_applied'] = cost.get('applied')
     for group, v in (off.get('clustering') or {}).items():
         if not isinstance(v, dict): continue
-        for key in ('mixed_cluster_fraction', 'mixed_clusters_per_frame', 'choice_violation_fraction', 'pass_oversplit_fraction', 'oversplit_run_fraction', 'completeness_violation_fraction', 'completeness_class_cut_fraction', 'flicker_per_min', 'count_changes_per_min',
+        for key in ('mixed_cluster_fraction', 'clusters_per_frame_mean', 'mixed_clusters_per_frame', 'choice_violation_fraction', 'pass_oversplit_fraction', 'oversplit_run_fraction', 'completeness_violation_fraction', 'completeness_class_cut_fraction', 'flicker_per_min', 'count_changes_per_min',
                     'stability_ari_mean', 'replica_agreement_fraction'):
             values[f'cl_{group}_{key}'] = v.get(key)
         for src in ('recorded', 'replay_upstream', 'replay_tracking'):
@@ -426,11 +430,16 @@ def markdown(rows):
     mark = lambda r: ' †' if scand(r) else ''
     table('Άνθρωποι και εμπόδια',
           ['Run', 'Χρόνος σε προσωπική ζώνη', 'Path σε προσωπική ζώνη', 'Συνολικό path',
-           'Απόσταση από άνθρωπο min / mean [m]', 'Απόσταση από εμπόδιο min / mean [m]'],
+           'Απόσταση κέντρο–κέντρο ανθρώπου min / mean [m]', 'Κενό footprint–ανθρώπου min / mean [m]',
+           'Χρόνος με κενό < 0.5 m', 'Απόσταση από εμπόδιο min / mean [m]'],
           [[f'R{i}', na(r, with_share(r['zone_time_s'], r['zone_time_fraction'], 's')),
             na(r, with_share(r['zone_path_m'], r['zone_path_fraction'], 'm', 2)), num(r['path_length_m'])+' m'+mark(r),
-            na(r, pair(r['human_min_m'], r['human_mean_m'])), na(r, pair(r['obstacle_min_m'], r['obstacle_mean_m']))]
+            na(r, pair(r['human_min_m'], r['human_mean_m'])), na(r, pair(r['hfp_min_m'], r['hfp_mean_m'])),
+            na(r, num(r['hfp_zone_s'], 1)+' s' if r['hfp_zone_s'] is not None else 'n/a'),
+            na(r, pair(r['obstacle_min_m'], r['obstacle_mean_m']))]
            for i, r in enumerate(rows, 1)])
+    out.append('\nΚέντρο–κέντρο: αρχή odometry έως κέντρο agent (η μύτη του iWalk είναι 0.865 m μπροστά από αυτήν). '
+               'Κενό footprint–ανθρώπου: από το κουτί του footprint έως την επιφάνεια του agent (κέντρο μείον ακτίνα).')
     if any(scand(r) for r in rows):
         out.append('\n‡ SCAND: οι μετρικές ασφάλειας δεν υπολογίζονται. Η θέση του ρομπότ είναι η ηχογράφηση του '
                    'Jackal (έως ~2 m/s), ενώ η κατάσταση που βλέπει ο controller είναι σε κλίμακα iWalk (0.3 m/s): '
@@ -525,7 +534,8 @@ def extended(rows, table, out):
 
 
 STAT_METRICS = [('standstill_s', 'Ακινησία [s]'), ('collisions', 'Συγκρούσεις'), ('zone_time_s', 'Προσωπική ζώνη [s]'),
-                ('human_min_m', 'Min απόσταση ανθρώπου [m]'), ('obstacle_min_m', 'Min απόσταση εμποδίου [m]'),
+                ('human_min_m', 'Min απόσταση ανθρώπου, κέντρο–κέντρο [m]'),
+                ('hfp_min_m', 'Min κενό footprint–ανθρώπου [m]'), ('obstacle_min_m', 'Min απόσταση εμποδίου [m]'),
                 ('linear_jerk_mean_abs', 'Γραμμικό jerk [m/s³]'), ('chain_final_mps', 'Μέση ταχύτητα [m/s]'),
                 # clustering quality, descriptive only (decision Π: not a primary test)
                 ('cl_far_choice_violation_fraction', 'Underclustering (homogeneity, far)'),
@@ -535,7 +545,7 @@ STAT_METRICS = [('standstill_s', 'Ακινησία [s]'), ('collisions', 'Συγ
 # Every controller spends ~100% of the run in the personal zone at ~1.0 m, so the human metrics there
 # describe the layout, not the controller; they are left out of the paired statistics.
 LAYOUT_BOUND_HUMAN_SCENARIOS = {'dense_static'}
-LAYOUT_BOUND_HUMAN_METRICS = {'zone_time_s', 'human_min_m'}
+LAYOUT_BOUND_HUMAN_METRICS = {'zone_time_s', 'human_min_m', 'hfp_min_m'}
 
 
 def clean_diffs(diffs):
@@ -573,6 +583,66 @@ def wilcoxon(diffs):
     lower = sum(c for s, c in dist.items() if s <= w2)/count
     upper = sum(c for s, c in dist.items() if s >= w2)/count
     return w_plus, min(1.0, 2*min(lower, upper)), (2*w_plus - total)/total
+
+
+def _betacf(a, b, x):
+    """Continued fraction of the regularized incomplete beta (Numerical Recipes 6.4)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab*x/qap
+    d = 1.0/(d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 300):
+        m2 = 2*m
+        delta = 1.0
+        for aa in (m*(b - m)*x/((qam + m2)*(a + m2)), -(a + m)*(qab + m)*x/((a + m2)*(qap + m2))):
+            d = 1.0 + aa*d
+            d = 1.0/(d if abs(d) > tiny else tiny)
+            c = 1.0 + aa/c
+            c = c if abs(c) > tiny else tiny
+            delta = d*c
+            h *= delta
+        if abs(delta - 1.0) < 1e-14: break
+    return h
+
+
+def _betai(a, b, x):
+    """Regularized incomplete beta I_x(a, b)."""
+    if x <= 0.0: return 0.0
+    if x >= 1.0: return 1.0
+    lbt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a*math.log(x) + b*math.log(1.0 - x)
+    if x < (a + 1.0)/(a + b + 2.0): return math.exp(lbt)*_betacf(a, b, x)/a
+    return 1.0 - math.exp(lbt)*_betacf(b, a, 1.0 - x)/b
+
+
+def t_two_sided_p(t, df):
+    """Two-sided p of Student's t with df degrees of freedom."""
+    return _betai(df/2.0, 0.5, df/(df + t*t))
+
+
+def t_quantile(prob, df):
+    """Upper quantile q with P(T > q) = prob, by bisection."""
+    lo, hi = 0.0, 1e3
+    for _ in range(200):
+        mid = (lo + hi)/2
+        if t_two_sided_p(mid, df)/2 > prob: lo = mid
+        else: hi = mid
+    return (lo + hi)/2
+
+
+def paired_t(diffs):
+    """Paired t-test on the differences, robustness check next to Wilcoxon (step 6):
+    mean, t, two-sided p, Student 95% CI of the mean, Cohen's d_z = mean / sd."""
+    d = clean_diffs(diffs)
+    n = len(d)
+    if n < 2: return None
+    m = sum(d)/n
+    sd = math.sqrt(sum((x - m)**2 for x in d)/(n - 1))
+    if sd == 0: return dict(n=n, mean=m, t=None, p=None, lo=m, hi=m, dz=None)
+    se = sd/math.sqrt(n)
+    t = m/se
+    q = t_quantile(0.025, n - 1)
+    return dict(n=n, mean=m, t=t, p=t_two_sided_p(t, n - 1), lo=m - q*se, hi=m + q*se, dz=m/sd)
 
 
 def bootstrap_median(diffs, rounds=10000, seed=0):
@@ -629,8 +699,10 @@ def primary_hypotheses(rows, groups, table, out, scenario=None):
     cells = []
     for (name, comp, d, better), (w, p, effect), padj in zip(tests, stats, adjusted):
         if len(d) < 2:
-            cells.append([name, comp, len(d), 'n/a', 'n/a', 'n/a', 'n/a', 'n/a', 'n/a', 'n/a']); continue
+            cells.append([name, comp, len(d), 'n/a', 'n/a', 'n/a', 'n/a', 'n/a', 'n/a', 'n/a', 'n/a']); continue
         med, lo, hi = bootstrap_median(d)
+        pt = paired_t(d)
+        tcell = 'n/a' if pt is None or pt['p'] is None else f"t={pt['t']:.2f}, p={pt['p']:.4f}, d_z={pt['dz']:+.2f}"
         # Decision Α′: H1 is judged on the CI of the mean difference.
         mean_cells = ['n/a', 'n/a']
         if name.startswith('H1'):
@@ -639,13 +711,13 @@ def primary_hypotheses(rows, groups, table, out, scenario=None):
             h1 = dict(n=len(d), mean=average, lo=mean_lo, hi=mean_hi, holm=padj)
         cells.append([name, comp, len(d), f'{med:.3f}', f'[{lo:.3f}, {hi:.3f}]', *mean_cells,
                       'n/a' if p is None else f'{p:.4f}',
-                      'n/a' if effect is None else f'{effect:+.2f}', 'n/a' if padj is None else f'{padj:.4f}'])
+                      'n/a' if effect is None else f'{effect:+.2f}', 'n/a' if padj is None else f'{padj:.4f}', tcell])
     if all(c[2] < 2 for c in cells): return h1
     title = ('Κύριες υποθέσεις (προδηλωμένες, H1 και H3, Holm στις δύο)' if scenario is False else
              f'Κύριες υποθέσεις ανά σενάριο (δευτερεύουσα): {scenario}')
     table(title,
           ['Υπόθεση', 'Σύγκριση', 'Ζεύγη', 'Διάμεση διαφορά', 'Bootstrap 95% CI διαμέσου', 'Μέση διαφορά',
-           'Bootstrap 95% CI μέσης', 'Wilcoxon p', 'Rank-biserial r', 'Holm p'],
+           'Bootstrap 95% CI μέσης', 'Wilcoxon p', 'Rank-biserial r', 'Holm p', 'Paired t (ευρωστία)'],
           cells)
     if scenario is not False: return h1
     out.append('\nΒελτίωση = αρνητική διαφορά (μικρότερη τιμή για τη νέα μέθοδο). Κανόνας H1 (απόφαση Α′): Holm p < 0.05, '
@@ -662,7 +734,7 @@ def h1_rule(h1, groups, cells, table, out):
     zone = next((c for c in cells if c[0] == 'dynamic_split+tracking − fixed' and c[1] == 'Προσωπική ζώνη [s]'), None)
     obstacle = next((c for c in cells if c[0] == 'dynamic_split+tracking − fixed'
                      and c[1] == 'Min απόσταση εμποδίου [m]'), None)
-    zone_p = zone[7] if zone is not None and len(zone) > 7 else None
+    zone_p = zone[8] if zone is not None and len(zone) > 8 else None  # [7] is the paired-t cell
     zone_r = None if zone is None or zone[6] == 'n/a' else float(zone[6])
     checks = [h1['holm'] is not None and h1['holm'] < 0.05, h1['hi'] < 0 or h1['lo'] > 0,
               bool(collisions) and all(c == 0 for c in collisions),
@@ -724,28 +796,30 @@ def statistics(rows, table, out):
             if len(diffs) < 2: continue
             w, p, effect = wilcoxon(diffs)
             med, lo, hi = bootstrap_median(diffs)
+            pt = paired_t(diffs)
+            tcell = 'n/a' if pt is None or pt['p'] is None else f"{pt['mean']:.3f} [{pt['lo']:.3f}, {pt['hi']:.3f}], p={pt['p']:.3f}"
             cells.append([f'{b} − {a}', title, len(diffs), f'{med:.3f}', f'[{lo:.3f}, {hi:.3f}]',
-                          p, 'n/a' if effect is None else f'{effect:+.2f}'])
+                          p, 'n/a' if effect is None else f'{effect:+.2f}', tcell])
     # Holm-Bonferroni over the method comparisons of each metric
     for title in {c[1] for c in cells}:
         family = sorted((c for c in cells if c[1] == title and c[5] is not None), key=lambda c: c[5])
         running = 0.0
         for k, c in enumerate(family):
             running = max(running, min(1.0, (len(family) - k) * c[5]))
-            c.append(running)
+            c.append(running)  # index 8, after the t-test cell
     h1_rule(h1, groups, cells, table, out)
     for c in cells:
         p = c[5]
-        holm = c[7] if len(c) > 7 else None
+        holm = c[8] if len(c) > 8 else None
         c[5] = 'n/a' if p is None else f'{p:.3f}'
-        c[7:] = ['n/a' if holm is None else f'{holm:.3f}']
+        c[8:] = ['n/a' if holm is None else f'{holm:.3f}']
     if not cells:
         out.append('\n## Στατιστική\n\nΔεν υπάρχουν ≥ 2 ζεύγη (ίδιο σενάριο, seed, semantics, διαφορετική '
                    'παραλλαγή) για καμία σύγκριση· χρειάζονται runs με περισσότερα seeds ή σενάρια.')
     if cells:
         table('Στατιστική (ζευγαρωτά runs: ίδιο σενάριο, seed, semantics)',
               ['Σύγκριση', 'Μετρική', 'Ζεύγη', 'Διάμεση διαφορά', 'Bootstrap 95% CI', 'Wilcoxon p', 'Rank-biserial r',
-               'Holm p'], cells)
+               'Paired t (ευρωστία): μέση [95% CI], p', 'Holm p (Wilcoxon)'], cells)
         out.append('\nΔιαφορά = δεύτερο μείον πρώτο. Με λιγότερα από 6 ζεύγη το Wilcoxon δεν μπορεί να δώσει p < 0.05 '
                    '(το μικρότερο δυνατό two-sided p με 5 ζεύγη είναι 0.0625). r = +1: όλα τα ζεύγη προς την ίδια '
                    'θετική κατεύθυνση, 0: καμία τάση. Στις μετρικές «Προσωπική ζώνη» και «Min απόσταση ανθρώπου» '

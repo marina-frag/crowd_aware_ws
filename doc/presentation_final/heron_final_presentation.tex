@@ -837,10 +837,9 @@ controller dwa
       \textbf{\textcolor{HeronRed}{Constraints}}
       \begin{itemize}\setlength{\itemsep}{3pt}
         \item Results are from \textbf{simulation}.
-        \item The revised H1 rule is \textbf{post-hoc}.
-        \item Doorway deadlock in 6 of 20 tracking runs.
         \item Tracking passes closer to obstacles.
-        \item Semantics are off in these experiments.
+        \item Track different shape obstacles.
+        \item Semantics on/off in these experiments.
         \item Paired runs do not share the exact start time of the first command.
       \end{itemize}
     \end{column}
@@ -848,10 +847,8 @@ controller dwa
       \footnotesize
       \textbf{\textcolor{HeronGreen}{Next steps}}
       \begin{itemize}\setlength{\itemsep}{3pt}
-        \item Re-test $\beta$ and $\varepsilon$ on \textbf{new seeds}.
-        \item Confirm H1 on \textbf{new seeds}.
-        \item Evaluate on \textbf{SCAND} recordings.
-        \item Find which code change fixed the doorway deadlock.
+        \item Steps 4--6: validate on \textbf{SCAND} and \textbf{real iWalk robot}.
+        \item Double-checking.
         \item Validate on the \textbf{real iWalk robot}.
       \end{itemize}
     \end{column}
@@ -875,9 +872,7 @@ controller dwa
 \begin{frame}{Constraints and next steps Speaker Notes}
 \begin{itemize}
   \item Το βασικό εύρημα είναι ότι το ρομπότ σταματά πολύ λιγότερο και φτάνει συχνότερα στον στόχο, χωρίς συγκρούσεις στην προσομοίωση.
-  \item Για να γίνει ισχυρός ισχυρισμός χρειάζονται νέα seeds και πειράματα στο πραγματικό ρομπότ.
-  \item Η απόσταση από εμπόδια θέλει περισσότερο έλεγχο, γιατί μετριέται από το laser και όχι από το περίγραμμα του ρομπότ.
-  \item Το αδιέξοδο στο doorway δεν εμφανίζεται με τον τωρινό κώδικα (20/20). Μένει να βρεθεί ποια αλλαγή το έλυσε και να ξανατρέξει το fixed για δίκαιη σύγκριση.
+  \item Για να γίνει ισχυρός ισχυρισμός χρειάζονται περισσότερα πειράματα σε προσομοίωση και πειράματα στο πραγματικό ρομπότ.
 \end{itemize}
 \end{frame}
 \fi

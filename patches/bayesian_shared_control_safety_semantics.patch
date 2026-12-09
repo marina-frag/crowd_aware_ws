@@ -51,7 +51,7 @@ index 2b8354a..0c418d5 100644
  double curv2phi(double k, double Rcirc);
  double clusterChord(double Rcirc, double DPhi);
 diff --git a/include/shared_controller/shared_controller.h b/include/shared_controller/shared_controller.h
-index 1adf62e..5fb3c23 100644
+index 1adf62e..7920b41 100644
 --- a/include/shared_controller/shared_controller.h
 +++ b/include/shared_controller/shared_controller.h
 @@ -1,6 +1,8 @@
@@ -63,7 +63,7 @@ index 1adf62e..5fb3c23 100644
  #include <cmath>
  #include <limits>
  #include <atomic>
-@@ -13,9 +15,13 @@
+@@ -13,13 +15,18 @@
  #include <visualization_msgs/msg/marker.hpp>
  #include <visualization_msgs/msg/marker_array.hpp>
  #include <geometry_msgs/msg/point.hpp>
@@ -78,7 +78,12 @@ index 1adf62e..5fb3c23 100644
  #include "dwal_planner/msg/path.hpp"
  #include "helper_fcns.h"
  #include "dwal_intent_estimator.hpp"
-@@ -35,7 +41,21 @@ private:
+ #include <nav_msgs/msg/odometry.hpp>
++#include <geometry_msgs/msg/pose_stamped.hpp>
+ #include <sensor_msgs/msg/joy.hpp>
+ 
+ class SharedController : public rclcpp::Node
+@@ -35,7 +42,26 @@ private:
    void clustersFarCallback(const dwal_planner::msg::ClusterGroup::SharedPtr msg);
    inline void publishCmd(const geometry_msgs::msg::TwistStamped& cmd);
    void odomCallback(const nav_msgs::msg::Odometry::SharedPtr msg);
@@ -91,6 +96,11 @@ index 1adf62e..5fb3c23 100644
 +  void updateCommand();
 +  void updateCommandFixed();
 +  double candidateSpeed(const dwal_planner::msg::Path& path, double requested) const;
++  // User-heading safety filter (variable_length only).
++  bool freshUserYaw(double& yaw) const;
++  bool headingAdmissible(const dwal_planner::msg::Path& path, double th0, double ref_yaw) const;
++  double safeRotation(double wz_user) const;
++  void userPoseCallback(const geometry_msgs::msg::PoseStamped::SharedPtr msg);
 +  bool humanStopSafe(const dwal_planner::msg::Path& path, double speed,
 +                     const std::vector<double>& pose0) const;
    geometry_msgs::msg::TwistStamped MakeZeroTwist();
@@ -100,7 +110,7 @@ index 1adf62e..5fb3c23 100644
  
    // Helpers
    double scoreJ(double c_norm, double d_norm) const;
-@@ -55,6 +75,8 @@ private:
+@@ -55,6 +81,8 @@ private:
    std::string traj_viz_topic_;
    std::string traj_frame_id_;
    std::string odom_topic_;
@@ -109,7 +119,7 @@ index 1adf62e..5fb3c23 100644
  
    // Params
    double c_max_{255.0};
-@@ -64,10 +86,24 @@ private:
+@@ -64,10 +92,34 @@ private:
    double traj_ds_{0.05};
    double Kmax_;  //from dwal
    double Kphi_;
@@ -129,6 +139,16 @@ index 1adf62e..5fb3c23 100644
 +  double social_weight_{0.5};
 +  double personal_space_{0.8};
 +  bool variable_length_{false}, checked_rotation_{false};
++  // Heading filter: max |end heading of path - user heading| (rad); <= 0 disables it.
++  double max_heading_deviation_{0.0};
++  double user_pose_timeout_{0.5};
++  // false: no in-place rotation unless the user heading is known and the rotation stays
++  // within (or returns into) max_heading_deviation. true: upstream behaviour.
++  bool allow_inplace_rotation_{true};
++  double user_yaw_{std::numeric_limits<double>::quiet_NaN()};
++  double last_robot_yaw_{std::numeric_limits<double>::quiet_NaN()};
++  rclcpp::Time last_user_pose_time_{0, 0, RCL_ROS_TIME};
++  rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr user_pose_sub_;
 +  double reference_radius_{0.0}, a_brake_{0.5}, reaction_time_{0.4}, stop_margin_{0.05};
 +  double max_linear_{0.3}, max_angular_{0.8}, prediction_horizon_{2.0};
 +  double human_radius_{0.4}, human_uncertainty_{0.1}, human_growth_{0.1};
@@ -137,7 +157,7 @@ index 1adf62e..5fb3c23 100644
    double v_low_{0.25};   // hysteresis switch lower bound
    double v_high_{0.35};  // hysteresis switch upper bound
    std::string odom_frame_id_;
-@@ -81,6 +117,12 @@ private:
+@@ -81,6 +133,12 @@ private:
    dwal_planner::msg::ClusterGroup last_clusters_;
    std::string last_cluster_selected_;
    geometry_msgs::msg::Twist last_robot_vel_;
@@ -150,7 +170,7 @@ index 1adf62e..5fb3c23 100644
  
    // PS4 controller state
    std::atomic_bool r2_pressed_{false};
-@@ -95,6 +137,11 @@ private:
+@@ -95,6 +153,11 @@ private:
    rclcpp::Subscription<dwal_planner::msg::ClusterGroup>::SharedPtr clusters_sub_near_;
    rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_subscriber_;
    rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;
@@ -162,7 +182,7 @@ index 1adf62e..5fb3c23 100644
  
  
    using PubVariant = std::variant<
-@@ -110,4 +157,3 @@ private:
+@@ -110,4 +173,3 @@ private:
    rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_human_publisher;
    rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_shared_publisher;
  };
@@ -291,7 +311,7 @@ index ceadfba..a5966d1 100644
      Posetmp.pose.position.y = y;
  
 diff --git a/src/shared_controller.cpp b/src/shared_controller.cpp
-index 98f68fd..bd1a7e0 100644
+index 98f68fd..dc3975d 100644
 --- a/src/shared_controller.cpp
 +++ b/src/shared_controller.cpp
 @@ -3,12 +3,18 @@
@@ -313,7 +333,7 @@ index 98f68fd..bd1a7e0 100644
    user_cmd_topic_ = this->declare_parameter<std::string>("user_cmd_topic", "/user_cmd");
    output_cmd_topic_ = this->declare_parameter<std::string>("output_cmd_topic", "/cmd_vel");
  
-@@ -23,6 +29,49 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
+@@ -23,6 +29,58 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
    odom_topic_ = this->declare_parameter<std::string>("odom_topic", "/odom");
    r2_button_index_ = this->declare_parameter<int>("r2_button_index", 7);
    auto joy_topic   = this->declare_parameter<std::string>("joy_topic", "/joy");
@@ -329,6 +349,15 @@ index 98f68fd..bd1a7e0 100644
 +  variable_length_ = declare_parameter<bool>("variable_length", false);
 +  checked_rotation_ = declare_parameter<bool>("inplace_via_collision_monitor", false);
 +  reference_radius_ = declare_parameter<double>("intent_reference_radius", 0.0);
++  max_heading_deviation_ = declare_parameter<double>("max_heading_deviation", 0.0);
++  allow_inplace_rotation_ = declare_parameter<bool>("allow_inplace_rotation", true);
++  user_pose_timeout_ = declare_parameter<double>("user_pose_timeout", 0.5);
++  const auto user_pose_topic = declare_parameter<std::string>("user_pose_topic", "");
++  if (!std::isfinite(max_heading_deviation_) || max_heading_deviation_ > M_PI)
++    throw std::invalid_argument("max_heading_deviation must be finite and <= pi");
++  if (!user_pose_topic.empty())
++    user_pose_sub_ = create_subscription<geometry_msgs::msg::PoseStamped>(user_pose_topic, rclcpp::QoS(10),
++      std::bind(&SharedController::userPoseCallback, this, std::placeholders::_1));
 +  if (variable_length_) {
 +    const auto topic = declare_parameter<std::string>(
 +      "braking_requirement_topic", "/dwal_planner/braking_requirement");
@@ -363,7 +392,7 @@ index 98f68fd..bd1a7e0 100644
  
    v_low_  = this->declare_parameter<double>("v_low", 0.25);
    v_high_ = this->declare_parameter<double>("v_high", 0.35);
-@@ -82,16 +131,23 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
+@@ -82,16 +140,23 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
    auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).best_effort();
  
    clusters_sub_near_ = this->create_subscription<dwal_planner::msg::ClusterGroup>(
@@ -389,7 +418,7 @@ index 98f68fd..bd1a7e0 100644
  
    //if user wants stamped input, subscribe to TwistStamped, else subscribe to Twist (for compatibility with different robot interfaces)
    if (use_stamped_twist_input_) {
-@@ -110,9 +166,12 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
+@@ -110,9 +175,12 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
      fused_pub_ = this->create_publisher<geometry_msgs::msg::TwistStamped>(output_cmd_topic_, rclcpp::QoS(10));
    else 
      fused_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(output_cmd_topic_, rclcpp::QoS(10));
@@ -403,7 +432,7 @@ index 98f68fd..bd1a7e0 100644
  
    RCLCPP_INFO(
        get_logger(),
-@@ -124,22 +183,191 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
+@@ -124,22 +192,195 @@ SharedController::SharedController(const rclcpp::NodeOptions &options)
  
  void SharedController::odomCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
  {
@@ -427,6 +456,10 @@ index 98f68fd..bd1a7e0 100644
    }
  
    last_robot_vel_ = msg->twist.twist;
++  {
++    const auto& q = msg->pose.pose.orientation;
++    last_robot_yaw_ = std::atan2(2.0*(q.w*q.z + q.x*q.y), 1.0 - 2.0*(q.y*q.y + q.z*q.z));
++  }
 +  last_odom_time_ = this->now();
 +  last_odom_source_stamp_ = rclcpp::Time(msg->header.stamp).seconds();
 +  publishBrakingRequirement();
@@ -595,7 +628,7 @@ index 98f68fd..bd1a7e0 100644
  }
  
  geometry_msgs::msg::TwistStamped SharedController::MakeZeroTwist()
-@@ -154,7 +382,7 @@ geometry_msgs::msg::TwistStamped SharedController::MakeZeroTwist()
+@@ -154,7 +395,7 @@ geometry_msgs::msg::TwistStamped SharedController::MakeZeroTwist()
    z.angular.z = 0.0;
  
    out.header.frame_id = odom_frame_id_;
@@ -604,7 +637,7 @@ index 98f68fd..bd1a7e0 100644
    out.twist = z;
    return out;
  }
-@@ -215,7 +443,7 @@ void SharedController::publishIntentPlotAtClusterHorizonMeanPhi(
+@@ -215,7 +456,7 @@ void SharedController::publishIntentPlotAtClusterHorizonMeanPhi(
      const double phi_l = cl.paths.back().phi;
      const double phi_mean = 0.5 * (phi_k + phi_l);
  
@@ -613,7 +646,7 @@ index 98f68fd..bd1a7e0 100644
  
      /// Local point on the horizon (robot frame at pose0)
      const double xL = r * std::cos(phi_mean);
-@@ -296,8 +524,19 @@ void SharedController::publishIntentPlotAtClusterHorizonMeanPhi(
+@@ -296,8 +537,19 @@ void SharedController::publishIntentPlotAtClusterHorizonMeanPhi(
    intent_plot_pub_->publish(ma);
  }
  
@@ -634,7 +667,7 @@ index 98f68fd..bd1a7e0 100644
    std::visit([&](auto& pub) {
      using PubT = std::decay_t<decltype(pub)>;
  
-@@ -307,6 +546,11 @@ inline void SharedController::publishCmd(const geometry_msgs::msg::TwistStamped&
+@@ -307,6 +559,11 @@ inline void SharedController::publishCmd(const geometry_msgs::msg::TwistStamped&
        pub->publish(cmd.twist);
      }
    }, fused_pub_);
@@ -646,7 +679,7 @@ index 98f68fd..bd1a7e0 100644
  }
  
  // If user sends Twist (no stamp), convert to TwistStamped and call the main callback
-@@ -319,8 +563,9 @@ void SharedController::userCmdCallback( const geometry_msgs::msg::Twist::SharedP
+@@ -319,8 +576,9 @@ void SharedController::userCmdCallback( const geometry_msgs::msg::Twist::SharedP
    userCmdStampedCallback(twist_msg);
  }
  
@@ -658,7 +691,7 @@ index 98f68fd..bd1a7e0 100644
  {
    
    if(!has_odom_) {
-@@ -328,9 +573,7 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
+@@ -328,9 +586,7 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
      return;
    }
  
@@ -669,7 +702,7 @@ index 98f68fd..bd1a7e0 100644
  
    // === Get user command ===
    const double v_user_raw = last_user_cmd_.twist.linear.x;
-@@ -435,7 +678,7 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
+@@ -435,7 +691,7 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
    const double y0 = clusters_msg.clusters[0].pose0[1];
    const double th0 = clusters_msg.clusters[0].pose0[2];
  
@@ -678,7 +711,7 @@ index 98f68fd..bd1a7e0 100644
    path_human_publisher->publish(human_path);
  
    if (v_user_raw < 0.0)
-@@ -533,7 +776,10 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
+@@ -533,7 +789,10 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
      const double dev = std::fabs(phi - phi_near);
      const double c_norm = std::clamp(c / c_max_, 0.0, 1.0); // normalize cost to [0,1]
      const double d_norm = std::clamp(dev / phi_span, 0.0, 1.0);
@@ -690,7 +723,7 @@ index 98f68fd..bd1a7e0 100644
  
      if (J < best_J)
      {
-@@ -572,7 +818,374 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
+@@ -572,7 +831,430 @@ void SharedController::userCmdStampedCallback(const geometry_msgs::msg::TwistSta
    }
  
    publishCmd(out);
@@ -735,7 +768,7 @@ index 98f68fd..bd1a7e0 100644
 +  // (as upstream does without clusters); the collision monitor checks the rotation.
 +  const auto rotate_only = [&](const char* why) {
 +    auto out = MakeZeroTwist();
-+    out.twist.angular.z = std::clamp(wz_user_raw, -max_angular_, max_angular_);
++    out.twist.angular.z = safeRotation(wz_user_raw);
 +    publishCmd(out);
 +    RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "DWAL: %s; rotation only.", why);
 +  };
@@ -743,7 +776,7 @@ index 98f68fd..bd1a7e0 100644
 +  // monitor, smoother and watchdog still validate the output.
 +  if (checked_rotation_ && std::fabs(v_user_raw)<1.e-3) {
 +    auto out=MakeZeroTwist();
-+    out.twist.angular.z=std::clamp(wz_user_raw,-max_angular_,max_angular_);
++    out.twist.angular.z=safeRotation(wz_user_raw);
 +    publishCmd(out); return;
 +  }
 +
@@ -832,10 +865,14 @@ index 98f68fd..bd1a7e0 100644
 +  }
 +
 +  auto clusters_msg = *chosen;
-+  size_t rejected_braking=0, rejected_prediction=0;
++  size_t rejected_braking=0, rejected_prediction=0, rejected_heading=0;
 +  if (variable_length_) {
 +    for (auto& cluster : clusters_msg.clusters) {
++      // Reference heading: the user's if fresh, else the robot's (user rigidly behind the robot).
++      double ref_yaw = cluster.pose0[2];
++      freshUserYaw(ref_yaw);
 +      cluster.paths.erase(std::remove_if(cluster.paths.begin(),cluster.paths.end(),[&](const auto& path) {
++        if (!headingAdmissible(path,cluster.pose0[2],ref_yaw)) {++rejected_heading;return true;}
 +        const double speed=candidateSpeed(path,v_user_raw);
 +        if (speed<=1.e-4) {++rejected_braking;return true;}  // no forward speed on this path
 +        if (!humanStopSafe(path,speed,cluster.pose0)) {++rejected_prediction;return true;}
@@ -847,15 +884,14 @@ index 98f68fd..bd1a7e0 100644
 +      [](const auto& cluster){return cluster.paths.empty();}),clusters_msg.clusters.end());
 +    if (clusters_msg.clusters.empty()) {
 +      RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),2000,
-+        "DWAL: no admissible forward motion; braking=%zu prediction=%zu",rejected_braking,rejected_prediction);
++        "DWAL: no admissible forward motion; heading=%zu braking=%zu prediction=%zu",rejected_heading,rejected_braking,rejected_prediction);
 +      rotate_only("no admissible forward motion"); return;
 +    }
 +  }
 +
 +  // update level to match selected cluster
 +  level_=variable_length_ ? reference_radius_ : clusters_msg.clusters[0].r;
- 
--  cluster_lib::generatePath(shared_path, k_star, x0, y0, th0, 0.2, level_ * level_, odom_frame_id_);
++
 + // Update phi_max based on current level and Kmax
 +  phi_max_ = cluster_lib::curv2phi(Kmax_, level_);
 +  
@@ -991,7 +1027,8 @@ index 98f68fd..bd1a7e0 100644
 +    RCLCPP_WARN_THROTTLE(this->get_logger(), *get_clock(), 2000, "No admissible path found after curvature guard. Outputting zero command.");
 +    return;
 +  }
-+
+ 
+-  cluster_lib::generatePath(shared_path, k_star, x0, y0, th0, 0.2, level_ * level_, odom_frame_id_);
 +  // ============================================================
 +  // 3) Velocity damping based on selected cost
 +  //    c_hat = c_star/c_max
@@ -1065,4 +1102,56 @@ index 98f68fd..bd1a7e0 100644
 +  std_msgs::msg::String msg;
 +  msg.data = s.str();
 +  intent_diag_pub_->publish(msg);
++}
++
++// ---- User-heading safety filter ----
++void SharedController::userPoseCallback(const geometry_msgs::msg::PoseStamped::SharedPtr msg)
++{
++  const auto& q = msg->pose.orientation;
++  const double yaw = std::atan2(2.0*(q.w*q.z + q.x*q.y), 1.0 - 2.0*(q.y*q.y + q.z*q.z));
++  if (!std::isfinite(yaw)) return;
++  if (!odom_frame_id_.empty() && msg->header.frame_id != odom_frame_id_) {
++    RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
++      "user pose in frame '%s', expected '%s'; ignored", msg->header.frame_id.c_str(), odom_frame_id_.c_str());
++    return;
++  }
++  user_yaw_ = yaw;
++  last_user_pose_time_ = this->now();
++}
++
++bool SharedController::freshUserYaw(double& yaw) const
++{
++  if (!user_pose_sub_ || last_user_pose_time_.nanoseconds() == 0 || !std::isfinite(user_yaw_)) return false;
++  const double age = (this->now() - last_user_pose_time_).seconds();
++  if (age < 0.0 || age > user_pose_timeout_) return false;
++  yaw = user_yaw_;
++  return true;
++}
++
++// Arc-line path: arc up to 90 deg, then tangent line. Heading at the end of the free
++// part = th0 + sign(k) * min(|k| L, pi/2).
++bool SharedController::headingAdmissible(const dwal_planner::msg::Path& path, double th0, double ref_yaw) const
++{
++  if (max_heading_deviation_ <= 0.0) return true;
++  double L = path.available_length;
++  if (!std::isfinite(L) || L <= 0.0) L = reference_radius_;
++  const double k = path.curvature;
++  const double turn = std::copysign(std::min(std::fabs(k) * L, M_PI / 2.0), k);
++  const double dev = std::remainder(th0 + turn - ref_yaw, 2.0 * M_PI);
++  return std::fabs(dev) <= max_heading_deviation_;
++}
++
++// In-place rotation (v = 0). Upstream: the user's rotation, clamped.
++// Otherwise allowed only with a known user heading, and only if after one control
++// period the deviation stays within the bound or shrinks.
++double SharedController::safeRotation(double wz_user) const
++{
++  const double wz = std::clamp(wz_user, -max_angular_, max_angular_);
++  if (allow_inplace_rotation_) return wz;
++  double user_yaw = 0.0;
++  if (max_heading_deviation_ <= 0.0 || !std::isfinite(last_robot_yaw_) || !freshUserYaw(user_yaw)) return 0.0;
++  const double dt = 0.05;  // controller watchdog period
++  const double dev = std::remainder(last_robot_yaw_ - user_yaw, 2.0 * M_PI);
++  const double next = dev + wz * dt;
++  return (std::fabs(next) <= max_heading_deviation_ || std::fabs(next) < std::fabs(dev)) ? wz : 0.0;
 +}
