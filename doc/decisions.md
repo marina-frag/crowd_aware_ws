@@ -447,3 +447,26 @@ assets:
 - **Configurability:** expose cost weights, social-space parameters, formation distance, context thresholds, and safety limits.
 - **Logging:** record planner inputs, candidate/selected trajectories, component costs, commands, tracking state, and safety events for reproducible evaluation.
 - **Design principle:** communicate intent first through predictable motion; explicit projection or display may later clarify ambiguous maneuvers.
+
+## Robot model: MOB_part_bin.STL → i-walk_Heavy.step (2026-12-16)
+
+- Το παλιό `meshes/iwalk_body.STL` (= `MOB_part_bin.STL`, 4,960 τρίγωνα, mm) αντικαταστάθηκε από meshes που
+  παράγονται από το `i-walk_Heavy.step` με `src/iwalk_description/tools/step_to_meshes.py` (βλ. README "Robot model").
+- Αλλαγές γεωμετρίας (από `base_link` = μέσο πίσω άξονα):
+
+| | παλιό | νέο (STEP) |
+|---|---|---|
+| front_extent (footprint) | 0.865 (χειροκίνητο envelope· το STL έδινε 0.682) | 0.622 (από το mesh) |
+| rear_extent | 0.103 | 0.098 |
+| πλάτος | 0.653 | 0.580 |
+| ύψος | 1.046 | 1.540 (με το mast των RealSense) |
+| πίσω τροχοί: απόσταση / ακτίνα | 0.61 / 0.095 | 0.540 / 0.095 |
+| casters: άξονας τροχού x / απόσταση / ακτίνα | 0.60 / 0.38 / 0.060 | 0.438 / 0.450 / 0.095 |
+| caster trail | 0.03 | 0.036 (εκτίμηση) |
+| laser_frame (συνθετικό, 360°) | (0.885, 0, 0.35) | (0.642, 0, 0.35) = front + 0.02 |
+
+- Το `front_extent` είναι πλέον το πραγματικό (από το mesh), όχι μεγαλύτερο envelope. Ο έλεγχος ±0.03 m στο
+  `prepare_scene.py` ήταν στην πράξη ανενεργός (το footprint έπαιρνε το max του envelope και του URDF).
+- Ανοιχτό: το πραγματικό Hokuyo UST-10LX είναι κάτω από το σασί (x≈0.384, ~0.26 m) και φαίνεται να κοιτά προς τον χρήστη·
+  οι RealSense είναι στο μπροστινό mast (x≈0.6, 1.2 και 1.5 m). Η προσομοίωση κρατά το συνθετικό μπροστινό laser πλοήγησης.
+- Όλα τα πειράματα με το παλιό μοντέλο δεν είναι συγκρίσιμα με τα νέα: ξανατρέχουν.

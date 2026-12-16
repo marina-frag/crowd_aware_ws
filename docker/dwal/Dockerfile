@@ -91,6 +91,14 @@ RUN python3 /tmp/hunav_stationary_agents.py && \
     source /home/hunav_gz_ws/install/setup.bash && \
     cd /home/hunav_gz_ws && \
     colcon build --parallel-workers 1 --packages-select hunav_gazebo_wrapper --cmake-args -DCMAKE_BUILD_TYPE=Release
+# Gazebo must not start without the humans: the plugin waited only 200 ms for get_agents.
+COPY patches/hunav_get_agents_timeout.py /tmp/hunav_get_agents_timeout.py
+RUN python3 /tmp/hunav_get_agents_timeout.py && \
+    source /opt/ros/humble/setup.bash && \
+    source /home/kiro_ws/install/setup.bash && \
+    source /home/hunav_gz_ws/install/setup.bash && \
+    cd /home/hunav_gz_ws && \
+    colcon build --parallel-workers 1 --packages-select hunav_gazebo_wrapper --cmake-args -DCMAKE_BUILD_TYPE=Release
 # END HUNAV_COLLISION_HEIGHT_FIX
 
 COPY docker/dwal/entrypoint.sh /dwal_entrypoint.sh

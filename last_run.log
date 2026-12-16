@@ -1,0 +1,569 @@
+DWAL_UPSTREAM_V4: controller=dynamic_dwal semantics=on source=297ecbb2b8a4301f336727a0dc2795e32040ccc8ca27f2dfbdf1bcdde53bd9d0 config=9a267645bbd26c318828bd11b933f3859fb485db0ab82b74662578e7cd350554 (host config/)
+localuser:root being added to access control list
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-16-11-13-43-139248-c0995e8146b9-1
+[INFO] [launch]: Default logging verbosity is set to INFO
+Scenario=open_area (density=medium, path=hard_curve), experiment=dynamic_dwal/on, reference=autonomous, seed=2; runtime files=/tmp/crowd_aware_rxvse16d
+DWAL_UPSTREAM_V4: dwal_planner/dwal_generator + dwal_clustering + bayesian_shared_control/shared_control_node; variable_length=True
+[INFO] [hunav_loader-1]: process started with pid [115]
+[INFO] [hunav_gazebo_world_generator-2]: process started with pid [117]
+[INFO] [hunav_agent_manager-3]: process started with pid [119]
+[INFO] [python3-4]: process started with pid [121]
+[hunav_gazebo_world_generator-2] [INFO] [1797419624.546249297] [hunav_gazebo_world_generator]: Robot name: iwalk
+[hunav_gazebo_world_generator-2] [INFO] [1797419624.546316060] [hunav_gazebo_world_generator]: Ignore_model: ground_plane
+[hunav_gazebo_world_generator-2] [INFO] [1797419624.548358667] [hunav_gazebo_world_generator]: Reading parameters...
+[hunav_agent_manager-3] [INFO] [1797419624.548837138] [hunav_agent_manager]: Initializing hunav_agent_manager node...
+[hunav_agent_manager-3] [INFO] [1797419624.549144209] [hunav_agent_manager]: BT nodes registered
+[hunav_loader-1] [INFO] [1797419624.549505894] [hunav_loader]: map params: open_area
+[hunav_loader-1] [INFO] [1797419624.549565642] [hunav_loader]: Agent name: distant_walker
+[hunav_loader-1] [INFO] [1797419624.549589727] [hunav_loader]: 	id: 1
+[hunav_loader-1] [INFO] [1797419624.549606746] [hunav_loader]: 	skin: 0
+[hunav_loader-1] [INFO] [1797419624.549622016] [hunav_loader]: 	group_id: -1
+[hunav_loader-1] [INFO] [1797419624.549636958] [hunav_loader]: 	max_vel: 1.00
+[hunav_loader-1] [INFO] [1797419624.549655045] [hunav_loader]: 	radius: 0.40
+[hunav_loader-1] [INFO] [1797419624.549670868] [hunav_loader]: 	behavior type: 1
+[hunav_loader-1] [INFO] [1797419624.549685551] [hunav_loader]: 	beh configuration: 1
+[hunav_loader-1] [INFO] [1797419624.549772273] [hunav_loader]: 	beh duration: 90.00
+[hunav_loader-1] [INFO] [1797419624.549782515] [hunav_loader]: 	beh vel: 0.70
+[hunav_loader-1] [INFO] [1797419624.549787512] [hunav_loader]: 	beh just_once: 1
+[hunav_loader-1] [INFO] [1797419624.549791726] [hunav_loader]: 	beh dist: 0.00
+[hunav_loader-1] [INFO] [1797419624.549796197] [hunav_loader]: 	beh goalForceFactor: 4.87
+[hunav_loader-1] [INFO] [1797419624.549800663] [hunav_loader]: 	beh obstacleForceFactor: 47.50
+[hunav_loader-1] [INFO] [1797419624.549805819] [hunav_loader]: 	beh socialForceFactor: 4.90
+[hunav_loader-1] [INFO] [1797419624.549810388] [hunav_loader]: 	beh otherForceFactor: 20.00
+[hunav_loader-1] [INFO] [1797419624.549830294] [hunav_loader]: 	posex: 5.49
+[hunav_loader-1] [INFO] [1797419624.549845047] [hunav_loader]: 	posey: 4.50
+[hunav_loader-1] [INFO] [1797419624.549859718] [hunav_loader]: 	posez: 1.25
+[hunav_loader-1] [INFO] [1797419624.549877839] [hunav_loader]: 	poseh: 0.00
+[hunav_loader-1] [INFO] [1797419624.549895588] [hunav_loader]: 	goal_radius: 0.30
+[hunav_loader-1] [INFO] [1797419624.549911671] [hunav_loader]: 	cyclic_goals: 1
+[hunav_loader-1] [INFO] [1797419624.549926321] [hunav_loader]: 	Goal: g0
+[hunav_loader-1] [INFO] [1797419624.549941811] [hunav_loader]: 		gx: 7.00
+[hunav_loader-1] [INFO] [1797419624.549963834] [hunav_loader]: 		gy: 4.50
+[hunav_loader-1] [INFO] [1797419624.549977746] [hunav_loader]: 		gh: 0.00
+[hunav_loader-1] [INFO] [1797419624.549982800] [hunav_loader]: 	Goal: g1
+[hunav_loader-1] [INFO] [1797419624.549996318] [hunav_loader]: 		gx: 1.00
+[hunav_loader-1] [INFO] [1797419624.550009231] [hunav_loader]: 		gy: 4.50
+[hunav_loader-1] [INFO] [1797419624.550023230] [hunav_loader]: 		gh: 3.14
+[hunav_gazebo_world_generator-2] map parameter: open_area
+[hunav_gazebo_world_generator-2] agent names: [distant_walker]
+[hunav_gazebo_world_generator-2] 
+[hunav_gazebo_world_generator-2] agent name: distant_walker
+[hunav_gazebo_world_generator-2] id: 1 skin:0 group_id:-1 max_vel:1 radius:0.4
+[hunav_gazebo_world_generator-2]  initpose.x:5.4895 initpose.y:4.5
+[hunav_gazebo_world_generator-2] Behavior:
+[hunav_gazebo_world_generator-2] type:1 configuration:1 duration:90 once:1 vel:0.699 dist:0 goal_force_factor:4.8681 obstacle_force_factor:47.4957 social_force_factor:4.90482 other_force_factor:20
+[hunav_gazebo_world_generator-2] goal: g0 x:7 y:4.5
+[hunav_gazebo_world_generator-2] goal: g1 x:1 y:4.5
+[hunav_gazebo_world_generator-2] [INFO] [1797419624.552141517] [hunav_gazebo_world_generator]: New world file created! (/tmp/crowd_aware_rxvse16d/generatedWorld.world)
+[python3-4] HuNav world ready: /tmp/crowd_aware_rxvse16d/generatedWorld.world
+[INFO] [python3-4]: process has finished cleanly [pid 121]
+[INFO] [gzserver-5]: process started with pid [152]
+[INFO] [robot_state_publisher-6]: process started with pid [154]
+[INFO] [joint_state_publisher-7]: process started with pid [156]
+[INFO] [scan_to_scan_filter_chain-8]: process started with pid [158]
+[INFO] [hunav_to_cohan_bridge.py-9]: process started with pid [160]
+[INFO] [velocity_smoother-10]: process started with pid [162]
+[INFO] [collision_monitor-11]: process started with pid [164]
+[INFO] [final_cmd_watchdog.py-12]: process started with pid [166]
+[INFO] [lifecycle_manager-13]: process started with pid [168]
+[INFO] [nav2_costmap_2d-14]: process started with pid [170]
+[INFO] [lifecycle_manager-15]: process started with pid [172]
+[INFO] [dwal_clustering-16]: process started with pid [174]
+[INFO] [dwal_generator-17]: process started with pid [176]
+[INFO] [shared_control_node-18]: process started with pid [178]
+[INFO] [controller_server-19]: process started with pid [180]
+[INFO] [lifecycle_manager-20]: process started with pid [182]
+[INFO] [reference_task.py-21]: process started with pid [185]
+[INFO] [rviz2-22]: process started with pid [189]
+[scan_to_scan_filter_chain-8] [WARN] [1797419624.634566494] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[velocity_smoother-10] [INFO] [1797419624.637315438] [velocity_smoother]: 
+[velocity_smoother-10] 	velocity_smoother lifecycle node launched. 
+[velocity_smoother-10] 	Waiting on external lifecycle transitions to activate
+[velocity_smoother-10] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-20] [INFO] [1797419624.638851979] [reference.reference_lifecycle_manager]: Creating
+[shared_control_node-18] [INFO] [1797419624.642529901] [shared_controller]: 
+[shared_control_node-18]  SharedController up. 
+[shared_control_node-18]  Subscribing: clusters='/dwal_planner/clusters_near 
+[shared_control_node-18]  user_cmd='/reference_cmd' 
+[shared_control_node-18]  Publishing fused cmd to '/cmd_vel_selected'
+[shared_control_node-18]  Kmax = 4.00 
+[shared_control_node-18]  Phi max (from Kmax) = 0.00 rad (0.0 deg)
+[shared_control_node-18] [INFO] [1797419624.642613729] [shared_controller]: Cluster hysteresis: v_low=0.22, v_high=0.28
+[controller_server-19] [INFO] [1797419624.642566820] [reference.controller_server]: 
+[controller_server-19] 	controller_server lifecycle node launched. 
+[controller_server-19] 	Waiting on external lifecycle transitions to activate
+[controller_server-19] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-15] [INFO] [1797419624.646269090] [costmap_lifecycle_manager]: Creating
+[lifecycle_manager-20] [INFO] [1797419624.652967304] [reference.reference_lifecycle_manager]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[lifecycle_manager-15] [INFO] [1797419624.655026303] [costmap_lifecycle_manager]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[robot_state_publisher-6] [INFO] [1797419624.656285831] [robot_state_publisher]: got segment base_footprint
+[robot_state_publisher-6] [INFO] [1797419624.656401450] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-6] [INFO] [1797419624.656412395] [robot_state_publisher]: got segment laser_frame
+[robot_state_publisher-6] [INFO] [1797419624.656418074] [robot_state_publisher]: got segment left_caster_swivel_link
+[robot_state_publisher-6] [INFO] [1797419624.656424218] [robot_state_publisher]: got segment left_front_wheel_link
+[robot_state_publisher-6] [INFO] [1797419624.656443555] [robot_state_publisher]: got segment left_rear_wheel_link
+[robot_state_publisher-6] [INFO] [1797419624.656448752] [robot_state_publisher]: got segment right_caster_swivel_link
+[robot_state_publisher-6] [INFO] [1797419624.656453130] [robot_state_publisher]: got segment right_front_wheel_link
+[robot_state_publisher-6] [INFO] [1797419624.656457633] [robot_state_publisher]: got segment right_rear_wheel_link
+[robot_state_publisher-6] [INFO] [1797419624.656542140] [robot_state_publisher]: got segment sim_base
+[collision_monitor-11] [INFO] [1797419624.658111987] [collision_monitor]: 
+[collision_monitor-11] 	collision_monitor lifecycle node launched. 
+[collision_monitor-11] 	Waiting on external lifecycle transitions to activate
+[collision_monitor-11] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-20] [INFO] [1797419624.672515057] [reference.reference_lifecycle_manager]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-20] [INFO] [1797419624.672588448] [reference.reference_lifecycle_manager]: [34m[1mConfiguring controller_server[0m[0m
+[dwal_clustering-16] [INFO] [1797419624.673355697] [dwal_planner.dwal_clustering]: Cluster groups to be created: 1
+[dwal_clustering-16] [INFO] [1797419624.673481047] [dwal_planner.dwal_clustering]: Cluster level far: reference=1.800
+[dwal_clustering-16] [INFO] [1797419624.673510692] [dwal_planner.dwal_clustering]: Using odometry frame 'odom'
+[lifecycle_manager-13] [INFO] [1797419624.675791545] [command_pipeline_lifecycle_manager]: Creating
+[nav2_costmap_2d-14] [INFO] [1797419624.676727490] [costmap.costmap]: 
+[nav2_costmap_2d-14] 	costmap lifecycle node launched. 
+[nav2_costmap_2d-14] 	Waiting on external lifecycle transitions to activate
+[nav2_costmap_2d-14] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-13] [INFO] [1797419624.681969043] [command_pipeline_lifecycle_manager]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[nav2_costmap_2d-14] [INFO] [1797419624.682963961] [costmap.costmap]: Creating Costmap
+[controller_server-19] [INFO] [1797419624.685636752] [reference.controller_server]: Creating controller server
+[dwal_clustering-16] [INFO] [1797419624.688271062] [dwal_planner.dwal_clustering]: DWAL_UPSTREAM_V4: variable_length=true
+[lifecycle_manager-13] [INFO] [1797419624.699434643] [command_pipeline_lifecycle_manager]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-13] [INFO] [1797419624.699497146] [command_pipeline_lifecycle_manager]: [34m[1mConfiguring velocity_smoother[0m[0m
+[velocity_smoother-10] [INFO] [1797419624.701993151] [velocity_smoother]: Configuring velocity smoother
+[dwal_generator-17] [INFO] [1797419624.705215988] [dwal_planner.dwal_generator]: Using occupancy topic '/local_costmap/costmap'
+[dwal_generator-17] [INFO] [1797419624.706399702] [dwal_planner.dwal_generator]: Using base_frame 'sim_base' and odom_frame 'odom'
+[lifecycle_manager-15] [INFO] [1797419624.706798897] [costmap_lifecycle_manager]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-15] [INFO] [1797419624.706844911] [costmap_lifecycle_manager]: [34m[1mConfiguring /costmap/costmap[0m[0m
+[nav2_costmap_2d-14] [INFO] [1797419624.707089943] [costmap.costmap]: Configuring
+[lifecycle_manager-13] [INFO] [1797419624.714936021] [command_pipeline_lifecycle_manager]: [34m[1mConfiguring collision_monitor[0m[0m
+[collision_monitor-11] [INFO] [1797419624.715412113] [collision_monitor]: Configuring
+[nav2_costmap_2d-14] [INFO] [1797419624.721856029] [costmap.costmap]: Using plugin "obstacle_layer"
+[collision_monitor-11] [INFO] [1797419624.722068014] [collision_monitor]: [FootprintApproach]: Creating Polygon
+[collision_monitor-11] [INFO] [1797419624.723943809] [collision_monitor]: [scan]: Creating Scan
+[lifecycle_manager-13] [INFO] [1797419624.728061187] [command_pipeline_lifecycle_manager]: [34m[1mActivating velocity_smoother[0m[0m
+[velocity_smoother-10] [INFO] [1797419624.728698354] [velocity_smoother]: Activating
+[velocity_smoother-10] [INFO] [1797419624.728769988] [velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[nav2_costmap_2d-14] [INFO] [1797419624.730314831] [costmap.costmap]: Subscribed to Topics: scan
+[nav2_costmap_2d-14] [INFO] [1797419624.740972623] [costmap.costmap]: Initialized plugin "obstacle_layer"
+[nav2_costmap_2d-14] [INFO] [1797419624.741024911] [costmap.costmap]: Using plugin "inflation_layer"
+[nav2_costmap_2d-14] [INFO] [1797419624.746136683] [costmap.costmap]: Initialized plugin "inflation_layer"
+[controller_server-19] [INFO] [1797419624.748068108] [reference.local_costmap.local_costmap]: 
+[controller_server-19] 	local_costmap lifecycle node launched. 
+[controller_server-19] 	Waiting on external lifecycle transitions to activate
+[controller_server-19] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-13] [INFO] [1797419624.748866849] [command_pipeline_lifecycle_manager]: [34m[1mActivating collision_monitor[0m[0m
+[collision_monitor-11] [INFO] [1797419624.751003430] [collision_monitor]: Activating
+[collision_monitor-11] [INFO] [1797419624.751099212] [collision_monitor]: Creating bond (collision_monitor) to lifecycle manager.
+[controller_server-19] [INFO] [1797419624.751460440] [reference.local_costmap.local_costmap]: Creating Costmap
+[controller_server-19] [INFO] [1797419624.754702776] [reference.controller_server]: Configuring controller interface
+[controller_server-19] [INFO] [1797419624.754841110] [reference.controller_server]: getting goal checker plugins..
+[controller_server-19] [INFO] [1797419624.754908525] [reference.controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-19] [INFO] [1797419624.754958856] [reference.local_costmap.local_costmap]: Configuring
+[lifecycle_manager-13] [INFO] [1797419624.757004237] [command_pipeline_lifecycle_manager]: [34m[1mManaged nodes are active[0m[0m
+[controller_server-19] [INFO] [1797419624.768659052] [reference.local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[lifecycle_manager-15] [INFO] [1797419624.773056128] [costmap_lifecycle_manager]: [34m[1mActivating /costmap/costmap[0m[0m
+[nav2_costmap_2d-14] [INFO] [1797419624.773232025] [costmap.costmap]: Activating
+[nav2_costmap_2d-14] [INFO] [1797419624.773278351] [costmap.costmap]: Checking transform
+[nav2_costmap_2d-14] [INFO] [1797419624.773316449] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-19] [INFO] [1797419624.775584392] [reference.local_costmap.local_costmap]: Subscribed to Topics: scan
+[controller_server-19] [INFO] [1797419624.779647974] [reference.local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[controller_server-19] [INFO] [1797419624.779688621] [reference.local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-19] [INFO] [1797419624.780276512] [reference.local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-19] [INFO] [1797419624.809190662] [reference.controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-19] [INFO] [1797419624.810578735] [reference.controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-19] [INFO] [1797419624.810853863] [reference.controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-19] [INFO] [1797419624.823263428] [reference.controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-19] [INFO] [1797419624.867117900] [reference.controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-20] [INFO] [1797419624.944089924] [reference.reference_lifecycle_manager]: [34m[1mActivating controller_server[0m[0m
+[controller_server-19] [INFO] [1797419624.945517706] [reference.controller_server]: Activating
+[controller_server-19] [INFO] [1797419624.945594677] [reference.local_costmap.local_costmap]: Activating
+[controller_server-19] [INFO] [1797419624.945954473] [reference.local_costmap.local_costmap]: Checking transform
+[controller_server-19] [INFO] [1797419624.945998281] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[hunav_to_cohan_bridge.py-9] [INFO] [1797419625.137981777] [hunav_to_cohan_bridge]: HuNav ground truth: /human_states -> /tracked_agents_logging and /tracked_agents in odom
+[gzserver-5] Gazebo multi-robot simulator, version 11.10.2
+[gzserver-5] Copyright (C) 2012 Open Source Robotics Foundation.
+[gzserver-5] Released under the Apache 2 License.
+[gzserver-5] http://gazebosim.org
+[gzserver-5] 
+[joint_state_publisher-7] [INFO] [1797419625.184570984] [joint_state_publisher]: Waiting for robot_description to be published on the robot_description topic...
+[nav2_costmap_2d-14] [INFO] [1797419625.273375598] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[rviz2-22] [INFO] [1797419625.297060125] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-22] [INFO] [1797419625.297195421] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-22] [INFO] [1797419625.336756867] [rviz2]: Stereo is NOT SUPPORTED
+[gzserver-5] [1;33m[Wrn] [gazebo_ros_init.cpp:178] [0m[1;33m
+[gzserver-5] #     # ####### ####### ###  #####  #######
+[gzserver-5] ##    # #     #    #     #  #     # #
+[gzserver-5] # #   # #     #    #     #  #       #
+[gzserver-5] #  #  # #     #    #     #  #       #####
+[gzserver-5] #   # # #     #    #     #  #       #
+[gzserver-5] #    ## #     #    #     #  #     # #
+[gzserver-5] #     # #######    #    ###  #####  #######
+[gzserver-5] 
+[gzserver-5] This version of Gazebo, now called Gazebo classic, reaches end-of-life
+[gzserver-5] in January 2025. Users are highly encouraged to migrate to the new Gazebo
+[gzserver-5] using our migration guides (https://gazebosim.org/docs/latest/gazebo_classic_migration?utm_source=gazebo_ros_pkgs&utm_medium=cli)
+[gzserver-5] 
+[gzserver-5] [0m[1;33m
+[controller_server-19] [INFO] [1797419625.446060532] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_costmap_2d-14] [INFO] [1797419625.773423653] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[gzserver-5] [0m[1;33m[0m[1;33m[0mALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+[gzserver-5] ALSA lib conf.c:5178:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+[gzserver-5] ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+[gzserver-5] ALSA lib conf.c:5178:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+[gzserver-5] ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+[gzserver-5] ALSA lib conf.c:5178:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+[gzserver-5] ALSA lib conf.c:5701:(snd_config_expand) Evaluate error: No such file or directory
+[gzserver-5] ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+[gzserver-5] AL lib: (EE) ALCplaybackAlsa_open: Could not open playback device 'default': No such file or directory
+[gzserver-5] [1;31m[Err] [OpenAL.cc:84] [0m[1;31mUnable to open audio device[[0m[1;31mdefault[0m[1;31m]
+[gzserver-5]  Audio will be disabled.
+[gzserver-5] [1;32m[Msg] [0m[1;32mWaiting for master.[0m[1;32m
+[gzserver-5] [0m[1;32m[0m[1;32m[0m[1;32m[Msg] [0m[1;32mConnected to gazebo master @ [0m[1;32mhttp://127.0.0.1:11345[0m[1;32m
+[gzserver-5] [0m[1;32m[0m[1;32m[0m[1;32m[Msg] [0m[1;32mPublicized address: [0m[1;32m172.17.0.2[0m[1;32m
+[gzserver-5] [0m[1;32m[0m[1;32m[0m[1;32m[Msg] [0m[1;32mLoading world file [[0m[1;32m/tmp/crowd_aware_rxvse16d/generatedWorld.world[0m[1;32m][0m[1;32m
+[controller_server-19] [INFO] [1797419625.946095333] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_costmap_2d-14] [INFO] [1797419626.273415960] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[gzserver-5] [0m[INFO] [1797419626.282575500] [evaluation_contact_ros]: Publishing contact states to [/experiment/contacts]
+[gzserver-5] [INFO] [1797419626.325626339] [hunav_plugin]: Loading HuNav plugin...
+[gzserver-5] [INFO] [1797419626.325763812] [hunav_plugin]: Ignoring model: ground_plane
+[gzserver-5] [INFO] [1797419626.325826414] [hunav_plugin]: update_rate: 20.00, secs:0.0500
+[gzserver-5] [INFO] [1797419626.337200977] [hunav_plugin]: Initializing agents...
+[gzserver-5] [INFO] [1797419626.337398079] [hunav_plugin]: Initializing robot...
+[gzserver-5] [INFO] [1797419626.337484794] [hunav_plugin]: Robot iwalk detected, initializing params...
+[controller_server-19] [INFO] [1797419626.446147285] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_costmap_2d-14] [INFO] [1797419626.773592232] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-19] [INFO] [1797419626.946165331] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_costmap_2d-14] [INFO] [1797419627.273420368] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-19] [INFO] [1797419627.446173330] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_costmap_2d-14] [INFO] [1797419627.773409922] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-19] [INFO] [1797419627.946135021] [reference.local_costmap.local_costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_costmap_2d-14] [INFO] [1797419628.273420985] [costmap.costmap]: Timed out waiting for transform from sim_base to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[hunav_gazebo_world_generator-2] Sending 1 agents to agent_manager
+[hunav_gazebo_world_generator-2] Shutting down WorldGenerator...
+[gzserver-5] [INFO] [1797419628.295384221] [hunav_plugin]: Received 1 agents from service /get_agents
+[gzserver-5] [INFO] [1797419628.296012598] [hunav_plugin]: Adding agent: distant_walker, type: 1, id:1, beh:1, x:5.49, y:4.50, th:0.00, dvel:1.00
+[gzserver-5] [INFO] [1797419628.296587896] [hunav_plugin]: Agent distant_walker has animation: active
+[gzserver-5] [INFO] [1797419628.296695457] [hunav_plugin]: Agent distant_walker has animation: no_active
+[gzserver-5] [INFO] [1797419628.328857547] [ideal_planar_base]: Subscribed to [/cmd_vel]
+[gzserver-5] [INFO] [1797419628.332028706] [ideal_planar_base]: Advertise odometry on [/odom]
+[gzserver-5] [INFO] [1797419628.334378739] [ideal_planar_base]: Publishing odom transforms between [odom] and [sim_base]
+[hunav_agent_manager-3] [INFO] [1797419628.387985748] [hunav_agent_manager]: First service call received!
+[hunav_agent_manager-3] [INFO] [1797419628.388115488] [hunav_agent_manager]: robot pose x:-0.00, y:0.00, th:0.00
+[hunav_agent_manager-3] [INFO] [1797419628.388149922] [hunav_agent_manager]: Agents received: 1
+[hunav_agent_manager-3] [INFO] [1797419628.388168535] [hunav_agent_manager]: Initializing Behavior Trees of 1 agents...
+[hunav_agent_manager-3] [INFO] [1797419628.388190449] [hunav_agent_manager]: Initializing Behavior tree of Agent distant_walker, id: 1, behavior: 1
+[hunav_agent_manager-3] [INFO] [1797419628.388261954] [hunav_agent_manager]: Loading BTRegularNav.xml tree
+[hunav_agent_manager-3] [INFO] [1797419628.390677127] [hunav_agent_manager]: Behavior Tree for agent distant_walker [id:1] loaded!
+[hunav_agent_manager-3] [INFO] [1797419628.390898271] [hunav_agent_manager]: Behavior trees succesfully initiated!
+[hunav_agent_manager-3] 	robot 15, x:-0.00, y:0.00
+[hunav_agent_manager-3] SFM Robot initialized
+[hunav_agent_manager-3] Initializing SFM Agents...
+[hunav_agent_manager-3] 	agent distant_walker, x:5.49, y:4.50, th:0.00
+[hunav_agent_manager-3] SFM Agents initialized
+[hunav_agent_manager-3] ----------------
+[hunav_agent_manager-3] RegularNavFallback
+[hunav_agent_manager-3]    RegularNavigation
+[hunav_agent_manager-3]       Inverter
+[hunav_agent_manager-3]          IsGoalReached
+[hunav_agent_manager-3]       RegularNav
+[hunav_agent_manager-3]    UpdateGoal
+[hunav_agent_manager-3] ----------------
+[INFO] [hunav_gazebo_world_generator-2]: process has finished cleanly [pid 117]
+[controller_server-19] [INFO] [1797419628.446171960] [reference.local_costmap.local_costmap]: start
+[controller_server-19] [INFO] [1797419628.597881002] [reference.controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-19] [INFO] [1797419628.598083699] [reference.controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-20] [INFO] [1797419628.608192024] [reference.reference_lifecycle_manager]: [34m[1mManaged nodes are active[0m[0m
+[nav2_costmap_2d-14] [INFO] [1797419628.773884354] [costmap.costmap]: start
+[lifecycle_manager-15] [INFO] [1797419628.878567640] [costmap_lifecycle_manager]: [34m[1mManaged nodes are active[0m[0m
+[rviz2-22] [INFO] [1797419628.895814233] [rviz2]: Trying to create a map of size 160 x 160 using 1 swatches
+[scan_to_scan_filter_chain-8] [WARN] [1797419629.413984811] [scan_self_filter]: diagnostic_updater: No HW_ID was set. This is probably a bug. Please report it. For devices that do not have a HW_ID, set this value to 'none'. This warning only occurs once all diagnostics are OK. It is okay to wait until the device is open before calling setHardwareID.
+[dwal_generator-17] [INFO] [1797419629.417890115] [dwal_planner.dwal_generator]: Using odometry topic '/odom'
+[dwal_generator-17] [INFO] [1797419629.418080226] [dwal_planner.dwal_generator]:  --> max_vel_trans = 0.300000
+[dwal_generator-17] [INFO] [1797419629.418172304] [dwal_planner.dwal_generator]:  --> min_vel_trans = 0.050000
+[dwal_generator-17] [INFO] [1797419629.418243106] [dwal_planner.dwal_generator]:  --> max_vel_theta = 0.800000
+[dwal_generator-17] [INFO] [1797419629.418387716] [dwal_planner.dwal_generator]: ----marker_num=  104
+[dwal_generator-17] [INFO] [1797419629.418956269] [dwal_planner.dwal_generator]: DWAL generator: variable_length=true
+[dwal_generator-17] [INFO] [1797419630.485672203] [dwal_planner.dwal_generator]: Spinning: T= 1.000000 passed
+[shared_control_node-18] [WARN] [1797419630.486176997] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419630.492790046] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419630.492832020] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419632.613975544] [dwal_planner.dwal_generator]: Spinning: T= 3.000000 passed
+[shared_control_node-18] [WARN] [1797419632.614273048] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419632.627876877] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419632.628142295] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419634.742549292] [dwal_planner.dwal_generator]: Spinning: T= 5.000000 passed
+[shared_control_node-18] [WARN] [1797419634.742735658] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419634.757884869] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419634.758043336] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419636.888998373] [dwal_planner.dwal_generator]: Spinning: T= 7.000000 passed
+[shared_control_node-18] [WARN] [1797419636.889411378] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419636.903211664] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419636.903525829] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[shared_control_node-18] [WARN] [1797419639.009762973] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_generator-17] [INFO] [1797419639.012142846] [dwal_planner.dwal_generator]: Spinning: T= 9.000000 passed
+[dwal_clustering-16] [INFO] [1797419639.020809124] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419639.020897225] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419641.134469117] [dwal_planner.dwal_generator]: Spinning: T= 11.000000 passed
+[shared_control_node-18] [WARN] [1797419641.134932789] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419641.144228144] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419641.144370734] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419643.263302670] [dwal_planner.dwal_generator]: Spinning: T= 13.000000 passed
+[shared_control_node-18] [WARN] [1797419643.263808494] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419643.275284382] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419643.275437646] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419645.394543517] [dwal_planner.dwal_generator]: Spinning: T= 15.000000 passed
+[shared_control_node-18] [WARN] [1797419645.394820764] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419645.408937596] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419645.409193237] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419647.531971047] [dwal_planner.dwal_generator]: Spinning: T= 17.000000 passed
+[shared_control_node-18] [WARN] [1797419647.532133990] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419647.542081783] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419647.542129949] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419649.653979770] [dwal_planner.dwal_generator]: Spinning: T= 19.000000 passed
+[shared_control_node-18] [WARN] [1797419649.657320924] [shared_controller]: DWAL stop: waiting for odometry/reference
+[dwal_clustering-16] [INFO] [1797419649.669609554] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419649.669834757] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[reference_task.py-21] [INFO] [1797419649.696192384] [local_task]: Reference start: sim t=20.00 s (target 20.00 s, late 0.00 s)
+[controller_server-19] [INFO] [1797419649.703442657] [reference.controller_server]: Received a goal, begin computing control effort.
+[shared_control_node-18] [INFO] [1797419649.705009674] [shared_controller]: Selected cluster: near
+[shared_control_node-18] [INFO] [1797419649.706081970] [shared_controller]: DWAL command: variable=true requested=(0.300,0.027) selected=(0.300,0.014) radius=1.800 rejected=(0,0)
+[shared_control_node-18] [INFO] [1797419650.456473223] [shared_controller]: Selected cluster: far
+[dwal_generator-17] [INFO] [1797419651.759813953] [dwal_planner.dwal_generator]: Spinning: T= 21.000000 passed
+[shared_control_node-18] [INFO] [1797419651.760917484] [shared_controller]: DWAL command: variable=true requested=(0.300,0.125) selected=(0.300,0.063) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419651.766151909] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=65 rejected=0
+[dwal_clustering-16] [INFO] [1797419651.766247664] [dwal_planner.dwal_clustering]: DWAL clustering: samples=65 free_prefixes=65 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419653.869352587] [dwal_planner.dwal_generator]: Spinning: T= 23.000000 passed
+[shared_control_node-18] [INFO] [1797419653.873217647] [shared_controller]: DWAL command: variable=true requested=(0.300,0.066) selected=(0.300,0.028) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419653.880198262] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=68 rejected=0
+[dwal_clustering-16] [INFO] [1797419653.880411404] [dwal_planner.dwal_clustering]: DWAL clustering: samples=68 free_prefixes=68 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419655.975756540] [dwal_planner.dwal_generator]: Spinning: T= 25.000000 passed
+[shared_control_node-18] [INFO] [1797419655.978020008] [shared_controller]: DWAL command: variable=true requested=(0.300,-0.272) selected=(0.300,-0.134) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419655.984949211] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=58 rejected=0
+[dwal_clustering-16] [INFO] [1797419655.985083879] [dwal_planner.dwal_clustering]: DWAL clustering: samples=58 free_prefixes=58 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419658.089316533] [dwal_planner.dwal_generator]: Spinning: T= 27.000000 passed
+[shared_control_node-18] [INFO] [1797419658.089995597] [shared_controller]: DWAL command: variable=true requested=(0.250,-0.434) selected=(0.250,-0.168) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419658.096096950] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.212 accepted=56 rejected=0
+[dwal_clustering-16] [INFO] [1797419658.096290093] [dwal_planner.dwal_clustering]: DWAL clustering: samples=56 free_prefixes=56 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419660.159999675] [dwal_planner.dwal_generator]: Spinning: T= 29.000000 passed
+[shared_control_node-18] [INFO] [1797419660.161364380] [shared_controller]: DWAL command: variable=true requested=(0.300,-0.156) selected=(0.300,-0.080) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419660.168058705] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=61 rejected=0
+[dwal_clustering-16] [INFO] [1797419660.168164090] [dwal_planner.dwal_clustering]: DWAL clustering: samples=61 free_prefixes=61 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419662.263596850] [dwal_planner.dwal_generator]: Spinning: T= 31.000000 passed
+[shared_control_node-18] [INFO] [1797419662.265222536] [shared_controller]: DWAL command: variable=true requested=(0.300,0.274) selected=(0.300,0.134) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419662.269074223] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=58 rejected=0
+[dwal_clustering-16] [INFO] [1797419662.269182031] [dwal_planner.dwal_clustering]: DWAL clustering: samples=58 free_prefixes=58 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419664.382840135] [dwal_planner.dwal_generator]: Spinning: T= 33.000000 passed
+[shared_control_node-18] [INFO] [1797419664.386682195] [shared_controller]: DWAL command: variable=true requested=(0.250,0.476) selected=(0.250,0.184) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419664.390814091] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.212 accepted=54 rejected=0
+[dwal_clustering-16] [INFO] [1797419664.390884690] [dwal_planner.dwal_clustering]: DWAL clustering: samples=54 free_prefixes=54 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419666.479251763] [dwal_planner.dwal_generator]: Spinning: T= 35.000000 passed
+[shared_control_node-18] [INFO] [1797419666.482813021] [shared_controller]: DWAL command: variable=true requested=(0.250,0.448) selected=(0.250,0.174) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419666.489205309] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.213 accepted=55 rejected=0
+[dwal_clustering-16] [INFO] [1797419666.489448765] [dwal_planner.dwal_clustering]: DWAL clustering: samples=55 free_prefixes=55 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419668.598397949] [dwal_planner.dwal_generator]: Spinning: T= 37.000000 passed
+[shared_control_node-18] [INFO] [1797419668.602892229] [shared_controller]: DWAL command: variable=true requested=(0.300,0.140) selected=(0.300,0.065) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419668.611251423] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=62 rejected=0
+[dwal_clustering-16] [INFO] [1797419668.611345524] [dwal_planner.dwal_clustering]: DWAL clustering: samples=62 free_prefixes=62 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419670.713104771] [dwal_planner.dwal_generator]: Spinning: T= 39.000000 passed
+[shared_control_node-18] [INFO] [1797419670.716202157] [shared_controller]: DWAL command: variable=true requested=(0.300,-0.107) selected=(0.300,-0.056) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419670.720745882] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=68 rejected=0
+[dwal_clustering-16] [INFO] [1797419670.720783319] [dwal_planner.dwal_clustering]: DWAL clustering: samples=68 free_prefixes=68 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419672.818812615] [dwal_planner.dwal_generator]: Spinning: T= 41.000000 passed
+[shared_control_node-18] [INFO] [1797419672.822378556] [shared_controller]: DWAL command: variable=true requested=(0.300,-0.296) selected=(0.300,-0.143) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419672.830763157] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=56 rejected=0
+[dwal_clustering-16] [INFO] [1797419672.830918834] [dwal_planner.dwal_clustering]: DWAL clustering: samples=56 free_prefixes=56 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419674.932554678] [dwal_planner.dwal_generator]: Spinning: T= 43.000000 passed
+[shared_control_node-18] [INFO] [1797419674.935930507] [shared_controller]: DWAL command: variable=true requested=(0.250,-0.414) selected=(0.250,-0.160) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419674.943402110] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.212 accepted=57 rejected=0
+[dwal_clustering-16] [INFO] [1797419674.943606349] [dwal_planner.dwal_clustering]: DWAL clustering: samples=57 free_prefixes=57 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419677.051782516] [dwal_planner.dwal_generator]: Spinning: T= 45.000000 passed
+[shared_control_node-18] [INFO] [1797419677.054224673] [shared_controller]: DWAL command: variable=true requested=(0.250,-0.370) selected=(0.250,-0.146) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419677.059675544] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.212 accepted=60 rejected=0
+[dwal_clustering-16] [INFO] [1797419677.059866578] [dwal_planner.dwal_clustering]: DWAL clustering: samples=60 free_prefixes=60 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[dwal_generator-17] [INFO] [1797419679.172873330] [dwal_planner.dwal_generator]: Spinning: T= 47.000000 passed
+[shared_control_node-18] [INFO] [1797419679.175363659] [shared_controller]: DWAL command: variable=true requested=(0.300,-0.106) selected=(0.300,-0.056) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419679.182497317] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.260 accepted=65 rejected=0
+[dwal_clustering-16] [INFO] [1797419679.182616090] [dwal_planner.dwal_clustering]: DWAL clustering: samples=65 free_prefixes=65 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[shared_control_node-18] [INFO] [1797419680.854365981] [shared_controller]: Selected cluster: near
+[dwal_generator-17] [INFO] [1797419681.292889403] [dwal_planner.dwal_generator]: Spinning: T= 49.000000 passed
+[shared_control_node-18] [INFO] [1797419681.295614542] [shared_controller]: DWAL command: variable=true requested=(0.155,0.045) selected=(0.155,0.013) radius=1.800 rejected=(0,0)
+[dwal_clustering-16] [INFO] [1797419681.301084563] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.145 accepted=100 rejected=0
+[dwal_clustering-16] [INFO] [1797419681.301216342] [dwal_planner.dwal_clustering]: DWAL clustering: samples=100 free_prefixes=100 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[controller_server-19] [INFO] [1797419682.104406543] [reference.controller_server]: Reached the goal!
+[shared_control_node-18] [WARN] [1797419682.448486694] [shared_controller]: DWAL stop: stale reference command
+[dwal_generator-17] [INFO] [1797419683.406162289] [dwal_planner.dwal_generator]: Spinning: T= 51.000000 passed
+[dwal_clustering-16] [INFO] [1797419683.417964772] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419683.418105852] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[shared_control_node-18] [WARN] [1797419684.571667648] [shared_controller]: DWAL stop: stale reference command
+[dwal_generator-17] [INFO] [1797419685.524326238] [dwal_planner.dwal_generator]: Spinning: T= 53.000000 passed
+[dwal_clustering-16] [INFO] [1797419685.531771251] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419685.531812553] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[shared_control_node-18] [WARN] [1797419686.698644461] [shared_controller]: DWAL stop: stale reference command
+[dwal_generator-17] [INFO] [1797419687.651033742] [dwal_planner.dwal_generator]: Spinning: T= 55.000000 passed
+[dwal_clustering-16] [INFO] [1797419687.662308176] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419687.662414811] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[shared_control_node-18] [WARN] [1797419688.836918755] [shared_controller]: DWAL stop: stale reference command
+[dwal_generator-17] [INFO] [1797419689.803887825] [dwal_planner.dwal_generator]: Spinning: T= 57.000000 passed
+[dwal_clustering-16] [INFO] [1797419689.821029269] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419689.821291639] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+[shared_control_node-18] [WARN] [1797419690.961512683] [shared_controller]: DWAL stop: stale reference command
+[dwal_generator-17] [INFO] [1797419691.917843956] [dwal_planner.dwal_generator]: Spinning: T= 59.000000 passed
+[dwal_clustering-16] [INFO] [1797419691.927701490] [dwal_planner.dwal_clustering]: DWAL braking: required_length=0.050 accepted=104 rejected=0
+[dwal_clustering-16] [INFO] [1797419691.927799962] [dwal_planner.dwal_clustering]: DWAL clustering: samples=104 free_prefixes=104 clusters=1 separation=5 min_span=0.200 width_reference=1.800 level=1.800
+^C[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[rviz2-22] [INFO] [1797419692.760341626] [rclcpp]: signal_handler(signum=2)
+[controller_server-19] [INFO] [1797419692.760385957] [rclcpp]: signal_handler(signum=2)
+[controller_server-19] [INFO] [1797419692.760740291] [reference.controller_server]: Running Nav2 LifecycleNode rcl preshutdown (controller_server)
+[controller_server-19] [INFO] [1797419692.761023677] [reference.controller_server]: Deactivating
+[controller_server-19] [INFO] [1797419692.761097870] [reference.controller_server]: Deactivating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-19] [INFO] [1797419692.761204206] [reference.local_costmap.local_costmap]: Deactivating
+[nav2_costmap_2d-14] [INFO] [1797419692.760486279] [rclcpp]: signal_handler(signum=2)
+[shared_control_node-18] [INFO] [1797419692.760465295] [rclcpp]: signal_handler(signum=2)
+[dwal_clustering-16] [INFO] [1797419692.760479300] [rclcpp]: signal_handler(signum=2)
+[lifecycle_manager-20] [INFO] [1797419692.760422910] [rclcpp]: signal_handler(signum=2)
+[lifecycle_manager-20] [INFO] [1797419692.761192792] [reference.reference_lifecycle_manager]: Running Nav2 LifecycleManager rcl preshutdown (reference_lifecycle_manager)
+[lifecycle_manager-15] [INFO] [1797419692.760489722] [rclcpp]: signal_handler(signum=2)
+[lifecycle_manager-15] [INFO] [1797419692.760921411] [costmap_lifecycle_manager]: Running Nav2 LifecycleManager rcl preshutdown (costmap_lifecycle_manager)
+[collision_monitor-11] [INFO] [1797419692.760490764] [rclcpp]: signal_handler(signum=2)
+[collision_monitor-11] [INFO] [1797419692.760944724] [collision_monitor]: Running Nav2 LifecycleNode rcl preshutdown (collision_monitor)
+[collision_monitor-11] [INFO] [1797419692.761646648] [collision_monitor]: Deactivating
+[collision_monitor-11] [INFO] [1797419692.761760872] [collision_monitor]: Destroying bond (collision_monitor) to lifecycle manager.
+[dwal_generator-17] [INFO] [1797419692.760518215] [rclcpp]: signal_handler(signum=2)
+[lifecycle_manager-13] [INFO] [1797419692.760557911] [rclcpp]: signal_handler(signum=2)
+[lifecycle_manager-13] [INFO] [1797419692.761286178] [command_pipeline_lifecycle_manager]: Running Nav2 LifecycleManager rcl preshutdown (command_pipeline_lifecycle_manager)
+[robot_state_publisher-6] [INFO] [1797419692.760613788] [rclcpp]: signal_handler(signum=2)
+[scan_to_scan_filter_chain-8] [INFO] [1797419692.760746531] [rclcpp]: signal_handler(signum=2)
+[hunav_agent_manager-3] [INFO] [1797419692.762530739] [rclcpp]: signal_handler(signum=2)
+[hunav_loader-1] [INFO] [1797419692.763006168] [rclcpp]: signal_handler(signum=2)
+[velocity_smoother-10] [INFO] [1797419692.760499866] [rclcpp]: signal_handler(signum=2)
+[velocity_smoother-10] [INFO] [1797419692.764508488] [velocity_smoother]: Running Nav2 LifecycleNode rcl preshutdown (velocity_smoother)
+[velocity_smoother-10] [INFO] [1797419692.764855570] [velocity_smoother]: Deactivating
+[velocity_smoother-10] [INFO] [1797419692.764969386] [velocity_smoother]: Destroying bond (velocity_smoother) to lifecycle manager.
+[final_cmd_watchdog.py-12] Traceback (most recent call last):
+[final_cmd_watchdog.py-12]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/final_cmd_watchdog.py", line 35, in main
+[final_cmd_watchdog.py-12]     try: rclpy.spin(node)
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+[final_cmd_watchdog.py-12]     executor.spin_once()
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 751, in spin_once
+[final_cmd_watchdog.py-12]     self._spin_once_impl(timeout_sec)
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 740, in _spin_once_impl
+[final_cmd_watchdog.py-12]     handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 723, in wait_for_ready_callbacks
+[final_cmd_watchdog.py-12]     return next(self._cb_iter)
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 589, in _wait_for_ready_callbacks
+[final_cmd_watchdog.py-12]     context_stack.enter_context(waitable)
+[final_cmd_watchdog.py-12]   File "/usr/lib/python3.10/contextlib.py", line 492, in enter_context
+[final_cmd_watchdog.py-12]     result = _cm_type.__enter__(cm)
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/qos_event.py", line 119, in __enter__
+[final_cmd_watchdog.py-12]     self.__event.__enter__()
+[final_cmd_watchdog.py-12] KeyboardInterrupt
+[final_cmd_watchdog.py-12] 
+[final_cmd_watchdog.py-12] During handling of the above exception, another exception occurred:
+[final_cmd_watchdog.py-12] 
+[final_cmd_watchdog.py-12] Traceback (most recent call last):
+[final_cmd_watchdog.py-12]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/final_cmd_watchdog.py", line 42, in <module>
+[final_cmd_watchdog.py-12]     if __name__ == '__main__': main()
+[final_cmd_watchdog.py-12]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/final_cmd_watchdog.py", line 37, in main
+[final_cmd_watchdog.py-12]     node.publisher.publish(Twist())
+[final_cmd_watchdog.py-12]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[final_cmd_watchdog.py-12]     self.__publisher.publish(msg)
+[final_cmd_watchdog.py-12] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[collision_monitor-11] [INFO] [1797419692.772043243] [collision_monitor]: Cleaning up
+[collision_monitor-11] [INFO] [1797419692.772080682] [collision_monitor]: [FootprintApproach]: Destroying Polygon
+[collision_monitor-11] [INFO] [1797419692.772102749] [collision_monitor]: [scan]: Destroying Scan
+[collision_monitor-11] [INFO] [1797419692.776548896] [collision_monitor]: Destroying bond (collision_monitor) to lifecycle manager.
+[reference_task.py-21] Traceback (most recent call last):
+[reference_task.py-21]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/reference_task.py", line 101, in main
+[reference_task.py-21]     try:rclpy.spin(node)
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+[reference_task.py-21]     executor.spin_once()
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 751, in spin_once
+[reference_task.py-21]     self._spin_once_impl(timeout_sec)
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 740, in _spin_once_impl
+[reference_task.py-21]     handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 723, in wait_for_ready_callbacks
+[reference_task.py-21]     return next(self._cb_iter)
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 620, in _wait_for_ready_callbacks
+[reference_task.py-21]     wait_set.wait(timeout_nsec)
+[reference_task.py-21] KeyboardInterrupt
+[reference_task.py-21] 
+[reference_task.py-21] During handling of the above exception, another exception occurred:
+[reference_task.py-21] 
+[reference_task.py-21] Traceback (most recent call last):
+[reference_task.py-21]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/reference_task.py", line 104, in <module>
+[reference_task.py-21]     if __name__=='__main__':main()
+[reference_task.py-21]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/reference_task.py", line 102, in main
+[reference_task.py-21]     finally:node.destroy_node();rclpy.shutdown()
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+[reference_task.py-21]     _shutdown(context=context)
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+[reference_task.py-21]     return context.shutdown()
+[reference_task.py-21]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+[reference_task.py-21]     self.__context.shutdown()
+[reference_task.py-21] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[lifecycle_manager-20] [INFO] [1797419692.773938895] [reference.reference_lifecycle_manager]: Destroying reference_lifecycle_manager
+[nav2_costmap_2d-14] Warning: class_loader.ClassLoader: SEVERE WARNING!!! Attempting to unload library while objects created by this loader exist in the heap! You should delete your objects before attempting to unload the library or destroying the ClassLoader. The library will NOT be unloaded.
+[nav2_costmap_2d-14]          at line 127 in ./src/class_loader.cpp
+[nav2_costmap_2d-14] terminate called without an active exception
+[lifecycle_manager-13] [INFO] [1797419692.775717644] [command_pipeline_lifecycle_manager]: Destroying command_pipeline_lifecycle_manager
+[lifecycle_manager-15] [INFO] [1797419692.777039025] [costmap_lifecycle_manager]: Destroying costmap_lifecycle_manager
+[velocity_smoother-10] [INFO] [1797419692.777582341] [velocity_smoother]: Cleaning up
+[velocity_smoother-10] [INFO] [1797419692.777623694] [velocity_smoother]: Destroying bond (velocity_smoother) to lifecycle manager.
+[collision_monitor-11] [INFO] [1797419692.782589105] [collision_monitor]: Destroying
+[hunav_to_cohan_bridge.py-9] Traceback (most recent call last):
+[hunav_to_cohan_bridge.py-9]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/hunav_to_cohan_bridge.py", line 63, in main
+[hunav_to_cohan_bridge.py-9]     rclpy.spin(node)
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+[hunav_to_cohan_bridge.py-9]     executor.spin_once()
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 751, in spin_once
+[hunav_to_cohan_bridge.py-9]     self._spin_once_impl(timeout_sec)
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 740, in _spin_once_impl
+[hunav_to_cohan_bridge.py-9]     handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 723, in wait_for_ready_callbacks
+[hunav_to_cohan_bridge.py-9]     return next(self._cb_iter)
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 620, in _wait_for_ready_callbacks
+[hunav_to_cohan_bridge.py-9]     wait_set.wait(timeout_nsec)
+[hunav_to_cohan_bridge.py-9] KeyboardInterrupt
+[hunav_to_cohan_bridge.py-9] 
+[hunav_to_cohan_bridge.py-9] During handling of the above exception, another exception occurred:
+[hunav_to_cohan_bridge.py-9] 
+[hunav_to_cohan_bridge.py-9] Traceback (most recent call last):
+[hunav_to_cohan_bridge.py-9]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/hunav_to_cohan_bridge.py", line 70, in <module>
+[hunav_to_cohan_bridge.py-9]     main()
+[hunav_to_cohan_bridge.py-9]   File "/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/hunav_to_cohan_bridge.py", line 66, in main
+[hunav_to_cohan_bridge.py-9]     rclpy.shutdown()
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+[hunav_to_cohan_bridge.py-9]     _shutdown(context=context)
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+[hunav_to_cohan_bridge.py-9]     return context.shutdown()
+[hunav_to_cohan_bridge.py-9]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+[hunav_to_cohan_bridge.py-9]     self.__context.shutdown()
+[hunav_to_cohan_bridge.py-9] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[velocity_smoother-10] [INFO] [1797419692.784954961] [velocity_smoother]: Destroying
+[controller_server-19] [INFO] [1797419692.846375094] [reference.controller_server]: Destroying bond (controller_server) to lifecycle manager.
+[controller_server-19] [INFO] [1797419692.856504629] [reference.controller_server]: Cleaning up
+[controller_server-19] [INFO] [1797419692.856519284] [reference.controller_server]: Cleaning up controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-19] [INFO] [1797419692.856544391] [reference.local_costmap.local_costmap]: Cleaning up
+[controller_server-19] [INFO] [1797419692.860319757] [reference.controller_server]: Destroying bond (controller_server) to lifecycle manager.
+[controller_server-19] [INFO] [1797419692.862697588] [reference.local_costmap.local_costmap]: Destroying
+[controller_server-19] [INFO] [1797419692.865046990] [reference.controller_server]: Destroying
+[INFO] [hunav_loader-1]: process has finished cleanly [pid 115]
+[ERROR] [nav2_costmap_2d-14]: process has died [pid 170, exit code -6, cmd '/opt/ros/humble/lib/nav2_costmap_2d/nav2_costmap_2d --ros-args -r __node:=costmap -r __ns:=/costmap --params-file /tmp/crowd_aware_rxvse16d/costmap.yaml -r costmap:=/local_costmap/costmap -r costmap_updates:=/local_costmap/costmap_updates -r published_footprint:=/local_costmap/published_footprint'].
+[INFO] [robot_state_publisher-6]: process has finished cleanly [pid 154]
+[INFO] [lifecycle_manager-13]: process has finished cleanly [pid 168]
+[INFO] [hunav_agent_manager-3]: process has finished cleanly [pid 119]
+[INFO] [dwal_clustering-16]: process has finished cleanly [pid 174]
+[INFO] [shared_control_node-18]: process has finished cleanly [pid 178]
+[INFO] [lifecycle_manager-15]: process has finished cleanly [pid 172]
+[INFO] [dwal_generator-17]: process has finished cleanly [pid 176]
+[INFO] [velocity_smoother-10]: process has finished cleanly [pid 162]
+[INFO] [collision_monitor-11]: process has finished cleanly [pid 164]
+[INFO] [lifecycle_manager-20]: process has finished cleanly [pid 182]
+[gzserver-5] [ERROR] [1797419692.913617386] [hunav_plugin]: Service /compute_agents timeout!!
+[INFO] [scan_to_scan_filter_chain-8]: process has finished cleanly [pid 158]
+[ERROR] [final_cmd_watchdog.py-12]: process has died [pid 166, exit code 1, cmd '/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/final_cmd_watchdog.py --ros-args -r __node:=final_cmd_watchdog --params-file /tmp/crowd_aware_rxvse16d/command_pipeline.yaml'].
+[ERROR] [reference_task.py-21]: process has died [pid 185, exit code 1, cmd '/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/reference_task.py --ros-args -r __node:=local_task --params-file /tmp/crowd_aware_rxvse16d/task.yaml'].
+[ERROR] [hunav_to_cohan_bridge.py-9]: process has died [pid 160, exit code 1, cmd '/opt/dwal_ws/install/crowd_aware_simulation/lib/crowd_aware_simulation/hunav_to_cohan_bridge.py --ros-args -r __node:=hunav_to_cohan_bridge --params-file /tmp/launch_params_a09deqcs'].
+[INFO] [joint_state_publisher-7]: process has finished cleanly [pid 156]
+[INFO] [controller_server-19]: process has finished cleanly [pid 180]
+[INFO] [rviz2-22]: process has finished cleanly [pid 189]
+[INFO] [gzserver-5]: process has finished cleanly [pid 152]
+[gzserver-5] [0m[1;32m[0m[1;32m[0m[1;36m[0m[1;32m[0m
+[gzserver-5] [1;33m[0m[1;31m[0m

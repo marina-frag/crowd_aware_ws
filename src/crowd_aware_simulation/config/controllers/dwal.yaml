@@ -42,17 +42,23 @@ shared_common:
   intent.sigma_min: 0.03
   intent.min_confidence: 0.0
   inplace_via_collision_monitor: true
-  # User-heading safety filter (dynamic only; fixed stays upstream).
-  # max |end heading of a path - user heading| in rad; 0 = off. Without user_pose_topic
-  # (or with a stale pose) the robot heading is used, i.e. a bound on the turn per path.
-  max_heading_deviation:
-    when_true: 0.0
-    when_false: 0.0
-  # false: in-place rotation only with a fresh user pose and within the bound.
+  # User-turn filter (dynamic only; fixed stays upstream; input4 § φίλτρο στροφής ως προς τον χρήστη).
+  # OFF in every protocol run (decision Γ′); ON only in the final human-robot tests (user behind
+  # the robot) and on the real robot. Needs user_pose_topic.
+  # Rules: |k| <= sin(psi_max)/d (d = user -> rear axle); beyond psi_max only paths that do not
+  # increase |psi|; in-place rotation only for realignment; stale user position -> stop.
+  user_turn_filter_enabled:
+    when_true: false
+    when_false: false   # must stay false: the filter exists only for dynamic DWAL
+  # psi_max: P5 of elderly spine axial rotation (pelvis still), women, standing:
+  # Vachalathiti 1994 (13.1 deg, seated, pelvis strapped) x 0.91 (pelvic fixation +<=9%,
+  # Montgomery et al.) ~ 12 deg; J. Clin. Med. 2025 14:1610 gives 14.2 deg.
+  user_psi_max_deg: 12.0
+  # Filter off: true = upstream in-place rotation, false = none. Filter on: rule 3 only.
   allow_inplace_rotation:
     when_true: true
     when_false: true
-  user_pose_topic: ''   # geometry_msgs/PoseStamped in the odom frame (next stage: user behind the robot)
+  user_pose_topic: ''   # geometry_msgs/PoseStamped in the odom frame (sim: ground truth of the user model)
   user_pose_timeout: 0.5
   intent_reference_radius:
     when_false: 0.0

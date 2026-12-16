@@ -10,7 +10,12 @@
     </link>
     <joint name="laser_joint" type="fixed">
       <parent link="base_link"/><child link="laser_frame"/>
-      <origin xyz="0.885 0 ${0.35 - base_link_height}" rpy="0 0 0"/>
+      <!-- Synthetic 360-degree navigation LiDAR, 0.02 m ahead of the body front
+           (front_extent 0.622 m, experiment.yaml), 0.35 m above the floor. The real
+           Hokuyo UST-10LX in i-walk_Heavy.step is under the frame (x≈0.384 m, ~0.26 m
+           high) and appears to face the user (backwards: cable/blind sector on its
+           front side); it is not modelled here. -->
+      <origin xyz="0.642 0 ${0.35 - base_link_height}" rpy="0 0 0"/>
     </joint>
   </xacro:macro>
 </robot>

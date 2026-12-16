@@ -369,15 +369,21 @@ controller dwa
       \footnotesize
       \textbf{\textcolor{HeronBlue}{What a good clustering does}}
       \begin{itemize}\setlength{\itemsep}{3pt}
-        \item \textbf{Underclustering as Homogeneity violation ($U$):} each cluster contains one motion choice.
-        \item \textbf{Overclustering as Completeness violation ($O$):} each motion choice stays in one cluster.
+        \item \textbf{Underclustering, homogeneity violation ($U$):} each cluster should contain one motion choice.
+        \item \textbf{Overclustering, completeness violation ($O$):} each motion choice should stay in one cluster.
         \item \textbf{Stability ($S$):} ID switches per minute.
       \end{itemize}
       \vspace{0.1cm}
+      {\scriptsize
       \[
-        \mathrm{Loss} = \frac{U}{0.395} + \frac{O}{0.028} + \frac{S}{0.833}
+        \mathrm{Loss}(\theta)=\sum_{k\in\{U,O,S\}}
+        \frac{\bar m_k(\theta)}{\max_{\theta'\in\Theta}\bar m_k(\theta')},
+        \qquad
+        \bar m_k(\theta)=\frac{1}{|\mathcal{R}|}\sum_{r\in\mathcal{R}} m_k(\theta,r)
       \]
-      {\scriptsize Denominators frozen at the step 2 peaks.\par}
+      $\Theta$: the 8 configurations on the right;
+      $\mathcal{R}$: the 60 runs shared by all of them.
+      Each term lies in $(0,1]$, so $\mathrm{Loss}\in(0,3]$.\par}
     \end{column}
     \begin{column}{0.50\textwidth}
       \footnotesize
@@ -402,12 +408,12 @@ controller dwa
 \begin{frame}{Clustering Speaker Notes}
 \begin{itemize}
   \item \textbf{Underclustering:} μετριέται ως παραβίαση homogeneity: κάθε cluster πρέπει να έχει paths μίας μόνο επιλογής. Παραβίαση είναι ένα cluster με pass και brake, αλλά και ένα cluster με pass 1 και pass 2, γιατί γεφυρώνει ένα εμπόδιο.
-  \item \textbf{Overclustering:} μετριέται ως παραβίαση completeness: κάθε κατηγορία πρέπει να βρίσκεται σε ένα cluster
+  \item \textbf{Overclustering:} μετριέται ως παραβίαση completeness: κάθε κατηγορία πρέπει να βρίσκεται σε ένα cluster.
   \item \textbf{Stability:} μετριέται ως ID switches ανά λεπτό.
   \item Τα ονόματα homogeneity και completeness είναι από Rosenberg \& Hirschberg (2007). Εμείς μετράμε ποσοστό παραβιάσεων.
-  \item Τα παραπάνω κανονικοοποιούνται και χρησιμοποιούνται για να ορίσουμε ένα Loss σύμφωνα με το οποίο συγκρίνουμε τις μεθόδους clustering.
+  \item Κάθε μετρική είναι μέση τιμή της διαμόρφωσης θ στα ίδια runs και διαιρείται με τη μέγιστη τιμή της ανάμεσα σε όσες διαμορφώσεις συγκρίνονται (Θ). Έτσι κάθε όρος είναι στο (0, 1] και ο χειρότερος υποψήφιος σε κάθε μετρική παίρνει 1. Το άθροισμα είναι το Loss.
+  \item Βήμα 2: Θ = οι 6 τιμές του τ (0.1--1.0). Βήμα 3.1: Θ = οι 8 διαμορφώσεις του πίνακα.
   \item Οι μέθοδοι που συγκρίναμε ήταν τρεις: length jump, change-point και DBSCAN. Κάθε μέθοδος χρειάστηκε fine tune ως προς μία παράμετρο.
-  \item Τα αποτελέσματα των συγκρίσεων φαίνονται σε επόμενη διαφάνεια
 \end{itemize}
 \end{frame}
 \fi
@@ -500,6 +506,7 @@ controller dwa
 \end{frame}
 \fi
 
+
 % ---------- Protocol ----------
 \begin{frame}{Evaluation Protocol}
   \begin{columns}[T,totalwidth=\textwidth]
@@ -517,6 +524,7 @@ controller dwa
         4 & Compare methods on SCAND recordings & \planned\\
         5 & Apply the decision rules & in progress\\
         6 & Broad confirmation: 50 seeds, 900 runs & \planned\\
+        7 & Robot--user interaction: user behind the robot, HIZ-based heading limit, no in-place rotation & \planned\\
         \bottomrule
       \end{tabularx}
     \end{column}
@@ -611,7 +619,7 @@ controller dwa
       \end{tikzpicture}\par
       \vspace{0.1cm}
       \footnotesize $\tau = 0.3$ has the lowest Loss.
-      \par{\tiny dense\_crowd, dense\_static $\times$ 3 densities, line, 5 seeds (30 runs per $\tau$). $\tau = 0.5,\,0.7,\,1.0$: rejected by the definition filter.\par}
+      \par{\tiny dense\_crowd, dense\_static $\times$ 3 densities, line, 5 seeds (30 runs per $\tau$). $\Theta$ = all 6 values; $\tau = 0.5,\,0.7,\,1.0$: rejected by the definition filter.\par}
     \end{column}
   \end{columns}
   \vspace{0.1cm}
@@ -646,7 +654,7 @@ controller dwa
       \end{itemize}
       \vspace{0.05cm}
       {\scriptsize
-      \textbf{H2} (descriptive): lowest Loss in step 2; 6th of 8 with walls (step 3.1)\\
+      \textbf{H2} (descriptive): lowest Loss in step 2; 7th of 8 with walls (step 3.1)\\
       \textbf{H3:} not confirmed, Holm $p = 0.36$ (105/130 pairs tied)\\
       \textbf{H4:} not tested yet (SCAND, step 4)\par}
     \end{column}
@@ -689,7 +697,7 @@ controller dwa
   \end{itemize}
   \item Για τις υπόλοιπες υποθέσεις:
   \begin{itemize}
-    \item H2 δεν είναι κύριο τεστ στο βήμα 3, γιατί fixed και tracking βάζουν σε cluster διαφορετικά paths. Στο βήμα 2 το τ = 0.3 περνά το φίλτρο του ορισμού με το χαμηλότερο Loss. Με τοίχους (βήμα 3.1) είναι 6ο στα 8.
+    \item H2 δεν είναι κύριο τεστ στο βήμα 3, γιατί fixed και tracking βάζουν σε cluster διαφορετικά paths. Στο βήμα 2 το τ = 0.3 περνά το φίλτρο του ορισμού με το χαμηλότερο Loss. Με τοίχους (βήμα 3.1) είναι 7ο στα 8.
     \item H3 δεν επιβεβαιώνεται: τα ID switches είναι σπάνια και στους δύο τρόπους, 105 από τα 130 ζεύγη είναι ισοπαλία, Holm p = 0.36.
     \item H4 δεν έχει ελεγχθεί ακόμα. Θα κριθεί στο SCAND (βήμα 4).
   \end{itemize}
@@ -709,20 +717,20 @@ controller dwa
     \toprule
     \textbf{Value} & \textbf{Collisions} & \textbf{Goals /60} & $U$ & $O$ & $S$ & \textbf{Loss}\\
     \midrule
-    \textbf{$\boldsymbol{\tau = 0.3}$ (selected)} & \textbf{0} & \textbf{59} & \textbf{0.190} & \textbf{0.003} & \textbf{0.45} & \textbf{1.127}\\
-    $\varepsilon = 0.15$ & 0 & 58 & 0.108 & 0.008 & 0.35 & 0.992\\
-    $\tau = 0.2$ & 0 & 57 & 0.144 & 0.006 & 0.33 & 0.989\\
-    $\beta = 0.2$ & 0 & 57 & 0.146 & 0.007 & 0.40 & 1.112\\
-    $\beta = 0.4$ & 0 & 56 & 0.181 & 0.005 & 0.28 & 0.986\\
-    $\beta = 0.05$ & 0 & 55 & 0.084 & 0.013 & 0.30 & 1.037\\
-    $\varepsilon = 0.1$ & 0 & 55 & 0.068 & 0.014 & 0.42 & 1.189\\
-    $\tau = 0.1$ & 0 & 55 & 0.068 & 0.035 & 0.40 & 1.922\\
+    \textbf{$\boldsymbol{\tau = 0.3}$ (selected)} & \textbf{0} & \textbf{59} & \textbf{0.190} & \textbf{0.003} & \textbf{0.45} & \textbf{2.084}\\
+    $\varepsilon = 0.15$ & 0 & 58 & 0.108 & 0.008 & 0.35 & 1.580\\
+    $\tau = 0.2$ & 0 & 57 & 0.144 & 0.006 & 0.33 & 1.676\\
+    $\beta = 0.2$ & 0 & 57 & 0.146 & 0.007 & 0.40 & 1.863\\
+    $\beta = 0.4$ & 0 & 56 & 0.181 & 0.005 & 0.28 & 1.730\\
+    $\beta = 0.05$ & 0 & 55 & 0.084 & 0.013 & 0.30 & 1.475\\
+    $\varepsilon = 0.1$ & 0 & 55 & 0.068 & 0.014 & 0.42 & 1.691\\
+    $\tau = 0.1$ & 0 & 55 & 0.068 & 0.035 & 0.40 & 2.248\\
     \bottomrule
   \end{tabularx}
 
   \vspace{0.08cm}
   {\scriptsize \textbf{Rule (locked before results):} same runs, 0 collisions, goals $\geq$ those of $\tau = 0.3$, then lowest Loss.\par
-  \textbf{Not the best clustering:} five values have lower Loss, but each loses at least one goal.\par
+  \textbf{Not the best clustering:} six values have lower Loss, but each loses at least one goal.\par
   Obstacle distance for $\tau = 0.3$: mean minimum 0.41 m (60/60 runs).\par}
 \end{frame}
 
@@ -734,9 +742,11 @@ controller dwa
   \item Κάθε τιμή έτρεξε στα ίδια 60 runs: 6 κελιά χωρίς τοίχους και 6 συνθήκες με τοίχους, με 5 seeds (101--105). Σύνολο 480 runs.
   \item Ο κανόνας κλειδώθηκε πριν δούμε αποτελέσματα: 0 συγκρούσεις, τουλάχιστον τόσοι στόχοι όσοι με τ = 0.3, και μετά το μικρότερο Loss.
   \item Καμία τιμή δεν είχε σύγκρουση, αλλά μόνο το τ = 0.3 φτάνει τους 59/60 στόχους. Άρα μένει το τ = 0.3 και δεν χρειάζονται νέα closed-loop runs.
-  \item Δεν είναι το καλύτερο clustering: πέντε τιμές έχουν μικρότερο Loss, και το τ = 0.3 έχει το υψηλότερο U. Η απόφαση είναι οριακή, γιατί το ε = 0.15 χάνει μόνο έναν στόχο.
+  \item Δεν είναι το καλύτερο clustering: έξι τιμές έχουν μικρότερο Loss (μόνο το τ = 0.1 είναι χειρότερο), και το τ = 0.3 έχει το υψηλότερο U. Η απόφαση είναι οριακή, γιατί το ε = 0.15 χάνει μόνο έναν στόχο.
+  \item Ο στόχος που χάνει το ε = 0.15 (επιβεβαιωμένο από το rosbag): doorway u\_turn, seed 105. Μετά την πόρτα ο controller εναλλάσσει περιστροφή επί τόπου με paths αντίθετης στροφής. Μετά η αναφορά ζητά μόνο περιστροφή, ο collision monitor την κόβει, και το ρομπότ μένει ακίνητο από τα 18.5 s ως το τέλος. Με τ = 0.3 το ίδιο seed φτάνει στον στόχο στα 31 s.
   \item Η απόσταση από εμπόδια δεν είναι φίλτρο, απλώς την αναφέρουμε: για το τ = 0.3 η μέση ελάχιστη απόσταση είναι 0.41 m.
   \item Αν ρωτήσουν: διερευνητικά τρέξαμε και το ε = 0.15 σε closed-loop (130 runs). Έφτασε στον στόχο 117 έναντι 112 φορές, όλοι οι επιπλέον στόχοι στο doorway. Έτρεξε όμως με νεότερο Docker image, άρα η διαφορά δεν αποδίδεται με βεβαιότητα στο clustering και δεν αλλάζει το τ = 0.3.
+  \item Στο doorway στο ίδιο image (20 runs) το ε = 0.15 κόλλησε στο side\_approach seed 4 (40.6 s ακίνητο μετά την πόρτα), ενώ το τ = 0.3 πέρασε. Εκεί το μόνο cluster του DBSCAN ήταν μη συνεχόμενο: paths ανακατεμένα με paths που απέρριψε το φίλτρο πέδησης.
 \end{itemize}
 \end{frame}
 \fi

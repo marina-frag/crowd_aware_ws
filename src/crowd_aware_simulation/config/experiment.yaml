@@ -43,8 +43,10 @@ experiment:
     fixed_levels:
     - 1.2
     - 1.8
-    front_extent: 0.865
-    rear_extent: 0.103
+    # iWalk planar extents from base_link (rear axle), i-walk_Heavy.step via the URDF meshes;
+    # prepare_scene.py rejects values more than 0.03 m from the URDF-derived ones.
+    front_extent: 0.622
+    rear_extent: 0.098
     cluster_separation: 5
     min_cluster_span: 0.2
     max_curvature: 4.0

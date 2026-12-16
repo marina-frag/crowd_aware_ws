@@ -1030,10 +1030,23 @@ def prepare(description, wrapper, target, experiment_config=None, headless=None,
                      'intent.eta': cfg['shared_common']['intent.eta'], 'intent.sigma_min': cfg['shared_common']['intent.sigma_min'],
                      'intent.min_confidence': cfg['shared_common']['intent.min_confidence']}
 
+    # User-turn filter (input4 § φίλτρο στροφής): validated here as well as in the controller.
+    user_turn_filter_enabled = cfg['shared_common']['user_turn_filter_enabled']['when_true' if variable_dwal else 'when_false']
+    if not isinstance(user_turn_filter_enabled, bool):
+        raise ValueError('user_turn_filter_enabled must be true or false')
+    if user_turn_filter_enabled and not variable_dwal:
+        raise ValueError('user_turn_filter_enabled is only defined for dynamic DWAL')
+    psi_max_deg = float(cfg['shared_common']['user_psi_max_deg'])
+    if not (math.isfinite(psi_max_deg) and 0.0 < psi_max_deg < 90.0):
+        raise ValueError('user_psi_max_deg must be in (0, 90)')
+    user_psi_max = math.radians(psi_max_deg)
+    if user_turn_filter_enabled and not cfg['shared_common']['user_pose_topic']:
+        raise ValueError('user_turn_filter_enabled requires shared_common.user_pose_topic')
     shared_common.update({
         'variable_length': variable_dwal,
         'inplace_via_collision_monitor': cfg['shared_common']['inplace_via_collision_monitor'],
-        'max_heading_deviation': cfg['shared_common']['max_heading_deviation']['when_true' if variable_dwal else 'when_false'],
+        'user_turn_filter_enabled': user_turn_filter_enabled,
+        'user_psi_max': user_psi_max,
         'allow_inplace_rotation': cfg['shared_common']['allow_inplace_rotation']['when_true' if variable_dwal else 'when_false'],
         'user_pose_topic': cfg['shared_common']['user_pose_topic'],
         'user_pose_timeout': cfg['shared_common']['user_pose_timeout'],
@@ -1060,7 +1073,11 @@ def prepare(description, wrapper, target, experiment_config=None, headless=None,
             'timeout': evaluation['timeout'],
             'odom_topic': cfg['experiment']['topics']['odom'], 'path_topic': cfg['experiment']['topics']['path'],
             'actual_path_topic': cfg['experiment']['topics']['actual_path'],
-            'wait_for_recorder': bool(wait_for_recorder)}
+            'wait_for_recorder': bool(wait_for_recorder),
+            # every run starts its reference at the same simulator time, so the HuNav humans
+            # (which move from t=0 on) are at the same place when the robot starts, in every
+            # method of a pair; evaluation.py checks the actual start against this target
+            'start_sim_time': float(evaluation_cfg['autonomous_start_sim_s'])}
     (target/'task.yaml').write_text(dump_yaml(ros_params('/local_task', task)))
 
     (target/'agents.yaml').write_text(dump_yaml(runtime_agents))

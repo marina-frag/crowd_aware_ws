@@ -1421,7 +1421,7 @@ index e4e3107..75c4b19 100644
    // Generate trajectory using polygon footprint for collision detection
    // trajectory might be reused so we'll make sure to reset it
 diff --git a/src/trajectory_generator.cpp b/src/trajectory_generator.cpp
-index 768c4a0..99154a5 100644
+index 768c4a0..7d66f4d 100644
 --- a/src/trajectory_generator.cpp
 +++ b/src/trajectory_generator.cpp
 @@ -45,6 +45,8 @@ public:
@@ -1437,7 +1437,7 @@ index 768c4a0..99154a5 100644
  
    void odomHandler(const nav_msgs::msg::Odometry::SharedPtr msg)
    {
-+    // Called from the main loop (rclcpp::Rate at dwal_generator/Hz, odometry queue depth 1),
++    // Called from the main loop (dwal_generator/Hz in the node's clock, odometry queue depth 1),
 +    // so paths are generated from the latest odometry at most Hz times per second.
 +    // Fixed DWAL: upstream behaviour (no input freshness gate).
 +    if (variable_length_) {
@@ -1540,3 +1540,27 @@ index 768c4a0..99154a5 100644
  
    cluster.paths.clear();
    cluster.pose0.resize(3);
+@@ -309,14 +362,21 @@ int main(int argc, char **argv)
+ 
+   double hz = generator.Hz;
+   node->get_parameter("dwal_generator/Hz", hz);
+-  rclcpp::Rate r(hz);
++  // crowd_aware: loop in the node's clock (simulator time with use_sim_time). rclcpp::Rate is
++  // wall clock in Humble, so the planning cycles per simulated second were Hz/RTF and differed
++  // between runs (e.g. 5.23 vs 5.45 Hz at Hz = 5). No catch-up burst after a late cycle.
++  const rclcpp::Duration period = rclcpp::Duration::from_seconds(1.0 / hz);
++  rclcpp::Time next = node->get_clock()->now();
+ 
+   rclcpp::Time tini = node->get_clock()->now();
+ 
+   while (rclcpp::ok())
+   {
+     rclcpp::spin_some(node);
+-    r.sleep();
++    next = next + period;
++    const rclcpp::Time now = node->get_clock()->now();
++    if (now >= next || !node->get_clock()->sleep_until(next))
++      next = node->get_clock()->now();
+     RCLCPP_INFO_THROTTLE(node->get_logger(),*node->get_clock(), 2000, 
+         "Spinning: T= %f passed", (node->get_clock()->now()-tini).seconds());
+   }

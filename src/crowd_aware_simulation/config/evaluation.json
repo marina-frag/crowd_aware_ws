@@ -27,6 +27,8 @@
   "duration_s": 60.0,
   "replay_start_sim_s": 120.0,
   "replay_max_lateness_s": 0.15,
+  "autonomous_start_sim_s": 20.0,
+  "autonomous_start_tolerance_s": 0.5,
   "minimum_coverage_fraction": 0.95,
   "robot_model_name": "iwalk"
 }

@@ -1,10 +1,10 @@
-This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.25)  25 NOV 2026 14:59
+This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.25)  9 DEC 2026 10:44
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**/home/marina-fragkouli/crowd_aware_ws/doc/presentation/heron_final_presentation
-(/home/marina-fragkouli/crowd_aware_ws/doc/presentation/heron_final_presentation.tex
+**/home/marina-fragkouli/crowd_aware_ws/doc/presentation_final/heron_final_presentation
+(/home/marina-fragkouli/crowd_aware_ws/doc/presentation_final/heron_final_presentation.tex
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
 (/usr/share/texlive/texmf-dist/tex/latex/beamer/beamer.cls
@@ -897,7 +897,8 @@ Library (tcolorbox): 'tcbposter.code.tex' version '6.2.0'
 File: tikzlibraryshapes.symbols.code.tex 2023-01-15 v3.1.10 (3.1.10)
  (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.symbols.code.tex
 File: pgflibraryshapes.symbols.code.tex 2023-01-15 v3.1.10 (3.1.10)
-)) (./heron_final_presentation.aux)
+))
+No file heron_final_presentation.aux.
 \openout1 = `heron_final_presentation.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 126.
@@ -910,7 +911,7 @@ LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 126.
 LaTeX Font Info:    ... okay on input line 126.
 LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 126.
 LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 126.
- (/usr/share/texlive/texmf-dist/tex/latex/base/ts1cmr.fd
+(/usr/share/texlive/texmf-dist/tex/latex/base/ts1cmr.fd
 File: ts1cmr.fd 2023/04/13 v2.5m Standard LaTeX font definitions
 )
 LaTeX Font Info:    ... okay on input line 126.
@@ -960,9 +961,11 @@ LaTeX Font Info:    ... okay on input line 126.
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
 Package hyperref Info: Link coloring OFF on input line 126.
-(./heron_final_presentation.out) (./heron_final_presentation.out)
 \@outlinefile=\write5
 \openout5 = `heron_final_presentation.out'.
+
+
+Package hyperref Warning: Rerun to get /PageLabels entry.
 
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
 (Font)                  OT1/cmr/m/n --> OT1/cmss/m/n on input line 126.
@@ -1006,7 +1009,7 @@ LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
 (Font)                  TU/DejaVuSans(0)/m/it --> TU/DejaVuSans(0)/b/it on input line 126.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
 (Font)                  TU/DejaVuSansMono(0)/m/n --> TU/DejaVuSansMono(0)/b/n on input line 126.
- (/usr/share/texlive/texmf-dist/tex/latex/translator/translator-basic-dictionary-English.dict
+(/usr/share/texlive/texmf-dist/tex/latex/translator/translator-basic-dictionary-English.dict
 Dictionary: translator-basic-dictionary, Language: English 
 ) (/usr/share/texlive/texmf-dist/tex/latex/translator/translator-bibliography-dictionary-English.dict
 Dictionary: translator-bibliography-dictionary, Language: English 
@@ -1080,10 +1083,11 @@ LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
 LaTeX Info: Redefining \rmfamily on input line 126.
 LaTeX Info: Redefining \sffamily on input line 126.
 LaTeX Info: Redefining \ttfamily on input line 126.
- (./heron_final_presentation.nav)
+
+No file heron_final_presentation.nav.
 File: heron_logo.png Graphic file (type bmp)
 <heron_logo.png>
- [1
+[1
 
 ]
 File: images/motivation_dwa_dwal.png Graphic file (type bmp)
@@ -1106,19 +1110,28 @@ Overfull \vbox (3.2877pt too high) detected at line 351
 
 [4
 
-] [5
+]
+Overfull \hbox (54.16217pt too wide) detected at line 405
+[]\OT1/cmr/m/n/8 (\OML/cmm/m/it/8 ^^R\OT1/cmr/m/n/8 ) = [] []\OML/cmm/m/it/8 ;  []\OT1/cmr/m/n/8 (\OML/cmm/m/it/8 ^^R\OT1/cmr/m/n/8 ) = [] [] [][](\OML/cmm/m/it/8 ^^R; []\OT1/cmr/m/n/8 )
+ []
+
+
+Overfull \vbox (11.74664pt too high) detected at line 405
+ []
+
+[5
 
 ] [6
 
 ] [7
 
 ]
-Overfull \hbox (5.08919pt too wide) in paragraph at lines 529--529
+Overfull \hbox (5.08919pt too wide) in paragraph at lines 537--537
 []|\TU/DejaVuSans(0)/b/n/8 Step|  
  []
 
 
-Overfull \hbox (1.81467pt too wide) in paragraph at lines 529--529
+Overfull \hbox (1.81467pt too wide) in paragraph at lines 537--537
 \TU/DejaVuSans(0)/m/n/8 progress|  
  []
 
@@ -1127,7 +1140,7 @@ File: images/step3_plan.png Graphic file (type bmp)
 [8
 
 ]
-Overfull \vbox (1.31789pt too high) detected at line 619
+Overfull \vbox (7.1548pt too high) detected at line 627
  []
 
 [9
@@ -1165,16 +1178,23 @@ Overfull \vbox (1.31789pt too high) detected at line 619
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
-Package rerunfilecheck Info: File `heron_final_presentation.out' has not changed.
-(rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
+
+
+Package rerunfilecheck Warning: File `heron_final_presentation.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `heron_final_presentation.out':
+(rerunfilecheck)             Before: <no file>
+(rerunfilecheck)             After:  D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 36382 strings out of 476846
- 812546 string characters out of 5803823
- 1943627 words of memory out of 5000000
- 57578 multiletter control sequences out of 15000+600000
+ 36330 strings out of 476846
+ 811890 string characters out of 5803823
+ 1944627 words of memory out of 5000000
+ 57534 multiletter control sequences out of 15000+600000
  569895 words of font info for 142 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 101i,15n,107p,488b,1311s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 101i,15n,107p,494b,1311s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
 Output written on heron_final_presentation.pdf (18 pages).

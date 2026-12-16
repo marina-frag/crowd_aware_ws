@@ -11,50 +11,56 @@
 
   <xacro:property name="PI" value="3.141592653589793"/>
 
-  <!-- Σταθερό ύψος του base_link από το έδαφος -->
+  <!-- Γεωμετρία από το CAD i-walk_Heavy.step (sha256 eee20d4c...), μετρημένη από
+       tools/step_to_meshes.py. Τα meshes είναι ήδη στο base_link frame, σε m. -->
+
+  <!-- Σταθερό ύψος του base_link από το έδαφος (= ακτίνα πίσω τροχού, CAD 94.9 mm) -->
   <xacro:property name="base_link_height" value="0.095"/>
-  <!-- 0.001 αν το STL είναι σε mm, 1.0 αν είναι σε m -->
 
-  <xacro:property name="mesh_scale" value="0.001"/>
-
-  <!-- Μετατόπιση και περιστροφή του STL ως προς base_link -->
-  <xacro:property name="mesh_x" value="0.682367371"/>
-  <xacro:property name="mesh_y" value="-0.326500000"/>
-  <xacro:property name="mesh_z" value="-0.095114396"/>
-
+  <!-- Τα meshes γράφονται ήδη σε m και στο base_link frame: καμία μετατόπιση/κλίμακα -->
+  <xacro:property name="mesh_scale" value="1.0"/>
+  <xacro:property name="mesh_x" value="0.0"/>
+  <xacro:property name="mesh_y" value="0.0"/>
+  <xacro:property name="mesh_z" value="0.0"/>
   <xacro:property name="mesh_roll"  value="0.0"/>
   <xacro:property name="mesh_pitch" value="0.0"/>
-  <xacro:property name="mesh_yaw"   value="${PI/2.0}"/>
+  <xacro:property name="mesh_yaw"   value="0.0"/>
 
-  <xacro:property name="body_length" value="0.784734741"/>
-  <xacro:property name="body_width"  value="0.653000000"/>
-  <xacro:property name="body_height" value="1.046494491"/>
+  <!-- Bounding box ολόκληρου του μοντέλου στο base_link (x: -0.098..0.6217,
+       y: -0.29..0.29, z: -0.0949..1.4451, μαζί με το mast των καμερών) -->
+  <xacro:property name="body_length" value="0.7197"/>
+  <xacro:property name="body_width"  value="0.580"/>
+  <xacro:property name="body_height" value="1.540"/>
 
-  <xacro:property name="body_center_x" value="0.39"/>
+  <xacro:property name="body_center_x" value="0.2619"/>
   <xacro:property name="body_center_y" value="0.0"/>
-  <xacro:property name="body_center_z" value="0.428247245"/>
-    <!-- Προσωρινές δυναμικές παράμετροι -->
+  <xacro:property name="body_center_z" value="0.6751"/>
+    <!-- Προσωρινές δυναμικές παράμετροι (το STEP δεν έχει υλικά/μάζες) -->
   <xacro:property name="body_mass" value="25.0"/>
 
-  <!-- Πίσω κινητήριοι τροχοί -->
+  <!-- Πίσω κινητήριοι τροχοί (CAD: κέντρο x=168.5 mm, r=94.9 mm, πλάτος 40 mm,
+       κέντρα ελαστικών στα z=-30 και 510 mm -> απόσταση 0.540 m) -->
   <xacro:property name="rear_wheel_radius" value="0.095"/>
   <xacro:property name="rear_wheel_width"  value="0.04"/>
   <xacro:property name="rear_wheel_mass"   value="0.80"/>
 
-  <xacro:property name="rear_wheel_separation" value="0.61"/>
+  <xacro:property name="rear_wheel_separation" value="0.540"/>
   <xacro:property name="rear_wheel_x" value="0.0"/>
   <xacro:property name="rear_wheel_z" value="0.0"/>
 
-  <!-- Εμπρός caster τροχοί -->
-  <xacro:property name="front_wheel_radius" value="0.060"/>
-  <xacro:property name="front_wheel_width"  value="0.030"/>
+  <!-- Εμπρός caster τροχοί (CAD: ίδια ακτίνα με τους πίσω, άξονας τροχού x=606.8 mm,
+       δηλ. 0.4383 m μπροστά από τον πίσω άξονα, πλάτος 40 mm, κέντρα z=15 και 465 mm
+       -> απόσταση 0.450 m, κέντρο στο ύψος του πίσω άξονα).
+       Ο άξονας swivel εκτιμάται στο κέντρο της πάνω πλάκας του πιρουνιού (x≈642.9 mm),
+       άρα trail ≈ 0.036 m: εκτίμηση, δεν επηρεάζει τη (planar) προσομοίωση. -->
+  <xacro:property name="front_wheel_radius" value="0.095"/>
+  <xacro:property name="front_wheel_width"  value="0.040"/>
   <xacro:property name="front_wheel_mass"   value="0.30"/>
 
-  <xacro:property name="front_caster_x" value="0.63"/>
-  <xacro:property name="front_caster_separation" value="0.38"/>
-  <xacro:property name="front_wheel_z" value="-0.035"/>
-
-  <xacro:property name="caster_trail" value="0.03"/>
+  <xacro:property name="caster_trail" value="0.036"/>
+  <xacro:property name="front_caster_x" value="${0.4383 + caster_trail}"/>
+  <xacro:property name="front_caster_separation" value="0.450"/>
+  <xacro:property name="front_wheel_z" value="0.0"/>
   <!-- ==================================================== -->
   <!-- MATERIALS                                            -->
   <!-- ==================================================== -->
@@ -154,7 +160,7 @@
 
       <geometry>
         <mesh
-          filename="package://iwalk_description/meshes/iwalk_body.STL"
+          filename="package://iwalk_description/meshes/iwalk_body_visual.stl"
           scale="${mesh_scale} ${mesh_scale} ${mesh_scale}"/>
       </geometry>
 
@@ -162,13 +168,14 @@
 
     </visual>
 
-    <!-- Use the physical mesh, preserving openings instead of a solid bounding box.
-         Validate Gazebo contact performance; later replace with a simplified mesh if needed. -->
+    <!-- Physical mesh (openings preserved, not a filled box): the frame, plates, mast,
+         handles, monitor and other solids >= 0.10 m, coarser tessellation (~49k triangles).
+         Same planar extents as the visual mesh (checked by tools/step_to_meshes.py). -->
     <collision name="iwalk_body_collision">
       <origin xyz="${mesh_x} ${mesh_y} ${mesh_z}"
               rpy="${mesh_roll} ${mesh_pitch} ${mesh_yaw}"/>
       <geometry>
-        <mesh filename="package://iwalk_description/meshes/iwalk_body.STL"
+        <mesh filename="package://iwalk_description/meshes/iwalk_body_collision.stl"
               scale="${mesh_scale} ${mesh_scale} ${mesh_scale}"/>
       </geometry>
     </collision>
@@ -192,11 +199,11 @@
     <origin xyz="0 0 ${base_link_height}" rpy="0 0 0"/>
   </joint>
 
-  <!-- Preserve the existing footprint frame's physical position. -->
+  <!-- Ground projection of the body centre (display/RViz only; navigation uses sim_base). -->
   <joint name="base_footprint_joint" type="fixed">
     <parent link="base_link"/>
     <child link="base_footprint"/>
-    <origin xyz="0.39 0 ${-base_link_height}" rpy="0 0 0"/>
+    <origin xyz="${body_center_x} 0 ${-base_link_height}" rpy="0 0 0"/>
   </joint>
 
   <xacro:include filename="sensors.xacro"/>

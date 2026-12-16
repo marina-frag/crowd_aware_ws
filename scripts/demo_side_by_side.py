@@ -39,9 +39,17 @@ REPLAY_TOPICS = ['/tf', '/tf_static', '/scan', '/local_costmap/costmap', '/local
                  '/local_costmap/published_footprint', '/dwal_planner/sampled_pathMarkers',
                  '/dwal_planner/cluster_markers_far', '/shared_controller/path_shared', '/experiment/path',
                  '/experiment/actual_path', '/human_states', '/odom', '/dwal_planner/sampled_paths']
-# Paths are traced by base_link. The robot front is this far ahead of it (front_extent 0.865 +
-# footprint_padding 0.02, experiment.yaml), so a path ends this far before what stopped it.
-FRONT_REACH = 0.885
+# Paths are traced by base_link. The robot front is this far ahead of it (front_extent +
+# footprint_padding, read from experiment.yaml so it follows the robot model), so a path
+# ends this far before what stopped it.
+# The script runs in the image, mounted alone, so the installed config of the image is read
+# (the same experiment.yaml the runs were prepared with when the image is current).
+def _front_reach():
+    exp = yaml.safe_load((Path(SCRIPTS).parent / 'config/experiment.yaml').read_text())['experiment']
+    return float(exp['dwal']['front_extent']) + float(exp['geometry']['footprint_padding'])
+
+
+FRONT_REACH = _front_reach()
 # Same eight colors as the upstream cluster markers (setColor(id % 8)), so plot and RViz match.
 PALETTE = [(1, 0, 0), (0, 1, 0), (.25, .45, 1), (1, 1, 0), (0, 1, 1), (1, 0, 1), (.5, .5, .2), (.8, .1, .4)]
 PASS, BRAKE, MIXED = '#1D9E75', '#888780', '#EF9F27'

@@ -276,6 +276,15 @@ def evaluate_main():
     result['reference_schedule']=replay
     result['window_start_sim_s']=metric.start
     result['window_source']='replay start' if start is not None else 'first nonzero reference (legacy/pilot)'
+    # Run validity (autonomous reference). Two infrastructure failures made step-3 pairs not
+    # comparable: HuNav started without its agents (get_agents race), and the reference started
+    # at a different simulator time in each run. scripts/check_run_validity.py reads these fields.
+    target=cfg.get('autonomous_start_sim_s') if start is None else None
+    result['reference_start_target_sim_s']=target
+    result['reference_start_offset_s']=(metric.start-target) if target and metric.start is not None else None
+    result['reference_start_valid']=(None if target is None or metric.start is None else
+        abs(metric.start-target) <= cfg.get('autonomous_start_tolerance_s',0.5))
+    result['human_agents_observed']=sorted(extra.human_names)
     result['reference_count_matches_replay']=bool(replay and metric.reference_messages == replay.get('messages', -2)+1)
     result['comparison_ready']=bool(metric.requested > 0 and result['reference_count_matches_replay'] and replay and replay.get('completed') and replay.get('timing_valid') and
         replay.get('absolute_start') and result['complete_window'] and

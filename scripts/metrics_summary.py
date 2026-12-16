@@ -438,7 +438,7 @@ def markdown(rows):
             na(r, num(r['hfp_zone_s'], 1)+' s' if r['hfp_zone_s'] is not None else 'n/a'),
             na(r, pair(r['obstacle_min_m'], r['obstacle_mean_m']))]
            for i, r in enumerate(rows, 1)])
-    out.append('\nΚέντρο–κέντρο: αρχή odometry έως κέντρο agent (η μύτη του iWalk είναι 0.865 m μπροστά από αυτήν). '
+    out.append('\nΚέντρο–κέντρο: αρχή odometry έως κέντρο agent (η μύτη του iWalk είναι front_extent μπροστά από αυτήν, experiment.yaml). '
                'Κενό footprint–ανθρώπου: από το κουτί του footprint έως την επιφάνεια του agent (κέντρο μείον ακτίνα).')
     if any(scand(r) for r in rows):
         out.append('\n‡ SCAND: οι μετρικές ασφάλειας δεν υπολογίζονται. Η θέση του ρομπότ είναι η ηχογράφηση του '
@@ -840,6 +840,9 @@ def main():
     p.add_argument('--step', choices=['deviation', 'jump', 'tune', 'tune_test', 'compare', 'compare_cp', 'compare_db',
                                       'compare_tau_doorway', 'broad', 'scand'],
                    help='only the runs of this protocol step (rosbags/results/steps/<step>.txt)')
+    p.add_argument('--runs-file', type=Path,
+                   help='additionally keep only the runs listed in this file, e.g. the valid runs '
+                        'from scripts/check_run_validity.py (rosbags/results/validity/compare_valid.txt)')
     p.add_argument('--metrics', choices=['all', 'path_deviation'], default='all',
                    help='path_deviation: only the path deviation of autonomous runs (fast)')
     p.add_argument('--lambdas', default='1,1,1', help='Loss(tau) weights under,over,switch (default 1,1,1)')
@@ -855,6 +858,10 @@ def main():
         runs = select_step(runs, a.step)
         incomplete = select_step(incomplete, a.step) if a.step != 'scand' else incomplete
         no_bag = [] if a.step != 'scand' else no_bag
+    if a.runs_file:
+        keep = {line.strip() for line in a.runs_file.read_text().splitlines() if line.strip()}
+        runs = [r for r in runs if r.name in keep]
+        incomplete = [r for r in incomplete if r.name in keep]
     if not runs:
         raise SystemExit(f'no runs (evaluation.json + bag/) under {", ".join(map(str, a.roots))}'
                          + (f'; {len(no_bag)} without bag/' if no_bag else ''))

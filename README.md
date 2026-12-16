@@ -166,3 +166,19 @@ hateb
 Θετικός ακέραιος:
 
 1, 2, 3, ..., 10
+
+## Robot model
+
+Το σώμα του iWalk προέρχεται από το CAD `i-walk_Heavy.step` (sha256 `eee20d4c…`, δεν μπαίνει στο git, 78 MB).
+Τα meshes παράγονται με:
+
+```bash
+pip install cadquery-ocp numpy scipy
+python3 src/iwalk_description/tools/step_to_meshes.py ~/Downloads/i-walk_Heavy.step src/iwalk_description/meshes/
+```
+
+- `meshes/iwalk_body_visual.stl`: στερεά ≥ 0.03 m, tessellation 2 mm (~267k τρίγωνα).
+- `meshes/iwalk_body_collision.stl`: στερεά ≥ 0.10 m (σκελετός, πλάκες, mast, λαβές, οθόνη), tessellation 8 mm (~49k τρίγωνα).
+- Και τα δύο είναι ήδη στο `base_link` (μέσο πίσω άξονα, 0.095 m από το έδαφος), σε m: στο URDF origin 0, scale 1.
+- Planar extents από το `base_link`: μπροστά 0.622 m (mast καμερών), πίσω 0.098 m (πίσω τροχοί), πλάτος 0.58 m.
+  Το `experiment.yaml: dwal.front_extent/rear_extent` πρέπει να συμφωνεί (έλεγχος στο `test_robot_geometry.py`).

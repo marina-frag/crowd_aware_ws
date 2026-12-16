@@ -25,8 +25,9 @@
 # VIEW=1 opens RViz for every simulation run (desired path cyan, executed path orange).
 # Each simulation run: start headless, start the recorder (the autonomous reference waits
 # for it, so the bag holds the whole run), record $RECORD_S s (default 110), stop.
-# A run whose reference never started, or whose lifecycle nodes did not all activate, is
-# moved to rosbags_failed/ and repeated (up to 3x);
+# A run whose reference never started, whose lifecycle nodes did not all activate, whose
+# HuNav humans were not loaded, or whose reference did not start at the fixed simulator time
+# (config/evaluation.json autonomous_start_sim_s) is moved to rosbags_failed/ and repeated (up to 3x);
 # the batch stops if the iwalk_dwal image changes while it runs.
 # Logs: ~/crowd_aware_ws/rosbags/results/experiment_logs/. Every successful run is listed in
 # rosbags/results/steps/<mode>.txt (metrics_summary.py --step <mode> summarises only those). Ctrl-C stops (the yaml is restored).
@@ -62,6 +63,28 @@ trap 'echo; echo "interrupted"; restore; exit 130' INT TERM
 IMAGE=$(docker image inspect --format '{{.Id}}' iwalk_dwal:latest 2>/dev/null) || { echo 'no iwalk_dwal image: bash scripts/run_dwal_cafe.sh build'; exit 2; }
 echo "$(date -Is) $mode image=$IMAGE" >> "$LOGS/batches.log"
 
+START_TOLERANCE_S=${START_TOLERANCE_S:-0.5}
+run_validity(){  # sim log -> "ok" or the reasons, separated by '+'
+  local log=$1 reasons=() failed sent received late
+  failed=$(grep -a -c 'Failed to call service get_agents' "$log" 2>/dev/null); failed=${failed:-0}
+  sent=$(grep -a -oP 'Sending \K[0-9]+(?= agents to agent_manager)' "$log" 2>/dev/null | head -1)
+  received=$(grep -a -oP 'hunav_agent_manager\]: Agents received: \K[0-9]+' "$log" 2>/dev/null | head -1)
+  late=$(grep -a -oP 'Reference start: sim t=[0-9.]+ s \(target [0-9.]+ s, late \K[0-9.]+' "$log" 2>/dev/null | head -1)
+  (( failed > 0 )) && reasons+=(get_agents_failed)
+  [[ -z $sent ]] && reasons+=(no_agents_sent)
+  [[ -n $sent && ${received:-x} != "$sent" ]] && reasons+=("agents_received_${received:-none}_of_$sent")
+  if [[ -z $late ]]; then reasons+=(no_reference_start_line)
+  elif awk -v l="$late" -v t="$START_TOLERANCE_S" 'BEGIN{exit !(l > t)}'; then reasons+=("reference_late_${late}s"); fi
+  if (( ${#reasons[@]} )); then (IFS=+; echo "${reasons[*]}"); else echo ok; fi
+}
+param_warnings(){  # bag dir, tag: a parameter dump that is not YAML parameters goes to warnings.log
+  local f
+  for f in "$1"/*_parameters.yaml; do
+    [[ -e $f ]] || { echo "$(date -Is) $2 no parameter dumps in $(basename "$1")" >> "$LOGS/warnings.log"; return; }
+    grep -q 'ros__parameters' "$f" || echo "$(date -Is) $2 $(basename "$1")/$(basename "$f"): $(head -c 120 "$f" | tr '\n' ' ')" >> "$LOGS/warnings.log"
+  done
+}
+
 sim_run(){  # scenario density path controller variant correspondence jump seed
   # Retries a run whose reference never started (infrastructure failure, not a controller
   # result): DDS can drop a lifecycle response at startup, so controller_server stays
@@ -79,11 +102,20 @@ sim_run(){  # scenario density path controller variant correspondence jump seed
     active=$(grep -a -c 'Managed nodes are active' "$LOGS/sim_$tag.log" 2>/dev/null); active=${active:-0}
     inactive=$(( started > active ? started - active : 0 ))
     bag=$(find "$WS/rosbags" -maxdepth 1 -mindepth 1 -type d -newer "$marker" -name '*_seed*' | head -1); rm -f "$marker"
-    if (( rejected <= 25 && inactive == 0 && started > 0 )) && [[ -n $bag ]]; then
+    # Run validity (doc/input4.md, "runs without the scenario human"): a run is repeated if
+    #  - HuNav started without its humans: the plugin's get_agents call failed, or the agent
+    #    manager received fewer agents than the world generator sent (36 step-3 runs had none);
+    #  - the reference did not start at the fixed simulator time (reference_task.py logs
+    #    "Reference start: sim t=.. s (target .. s, late .. s)"; late > START_TOLERANCE_S).
+    # The parameter dumps are only checked (warnings.log), not repeated: they verify, they
+    # do not change the run (offline metrics use the requested run/*.yaml).
+    validity=$(run_validity "$LOGS/sim_$tag.log")
+    [[ -n $bag ]] && param_warnings "$bag" "$tag"
+    if (( rejected <= 25 && inactive == 0 && started > 0 )) && [[ -n $bag && $validity == ok ]]; then
       # step manifest: metrics_summary.py --step $mode reads only the runs listed here
       mkdir -p "$STEPS"; basename "$bag" >> "$STEPS/${STEP_NAME:-$mode}.txt"; return; fi
-    echo "  attempt $attempt failed (reference goal rejected ${rejected}x, lifecycle managers not active: $inactive of $started, bag: ${bag:-none}); retrying"
-    echo "$(date -Is) $tag attempt=$attempt rejected=$rejected inactive=$inactive/$started bag=$(basename "${bag:-none}")" >> "$LOGS/failed_runs.log"
+    echo "  attempt $attempt failed (reference goal rejected ${rejected}x, lifecycle managers not active: $inactive of $started, validity: $validity, bag: ${bag:-none}); retrying"
+    echo "$(date -Is) $tag attempt=$attempt rejected=$rejected inactive=$inactive/$started validity=$validity bag=$(basename "${bag:-none}")" >> "$LOGS/failed_runs.log"
     cp "$LOGS/sim_$tag.log" "$LOGS/sim_${tag}_failed$attempt.log" 2>/dev/null
     if [[ -n $bag ]]; then
       mkdir -p "$WS/rosbags_failed"

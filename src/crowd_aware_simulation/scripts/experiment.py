@@ -10,10 +10,38 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import yaml
 from configuration import recording_topics
 from dwal_bag import events, locate, twist
+
+
+PARAMETER_NODES = ('/dwal_planner/dwal_generator', '/dwal_planner/dwal_clustering', '/shared_controller')
+
+
+def dump_parameters(root, state, attempts=30, period=2.0):
+    """ros2 param dump for each node until it succeeds (state[node] = True), writing
+    <node>_parameters.yaml. A failed node keeps an 'ERROR: ...' file with the last stderr."""
+    for attempt in range(attempts):
+        if state.get('_stop') and attempts > 1:
+            return
+        for node in PARAMETER_NODES:
+            if state.get(node):
+                continue
+            path = root/(node.strip('/').replace('/', '_')+'_parameters.yaml')
+            try:
+                r = subprocess.run(['ros2', 'param', 'dump', node], capture_output=True, text=True, timeout=10)
+                ok = r.returncode == 0 and 'ros__parameters' in r.stdout
+                path.write_text(r.stdout if ok else f'ERROR: attempt {attempt + 1}: {(r.stderr or r.stdout).strip()}\n')
+            except subprocess.TimeoutExpired:
+                ok = False
+                path.write_text(f'ERROR: attempt {attempt + 1}: parameter dump timed out\n')
+            state[node] = ok
+        if all(state.get(n) for n in PARAMETER_NODES):
+            return
+        if attempt + 1 < attempts:
+            time.sleep(period)
 
 
 def record_main():
@@ -54,13 +82,15 @@ def record_main():
             yaml.safe_load(agents.read_text()), sort_keys=True).encode()).hexdigest()
     (root/'evaluation.json').write_text(json.dumps(cfg, indent=2))
     (root/'recording_topics.json').write_text(json.dumps(topics, indent=2))
-    for node in ('/dwal_planner/dwal_generator', '/dwal_planner/dwal_clustering', '/shared_controller'):
-        try:
-            r = subprocess.run(['ros2', 'param', 'dump', node], capture_output=True, text=True, timeout=5)
-            data = r.stdout if r.returncode == 0 else r.stderr
-        except subprocess.TimeoutExpired:
-            data = 'ERROR: parameter dump timed out\n'
-        (root/(node.strip('/').replace('/', '_')+'_parameters.yaml')).write_text(data)
+    # Parameter snapshot of the nodes as they actually loaded them. The recorder starts
+    # a few seconds after the container, usually before the DWAL nodes exist, so a single
+    # dump here gave "Node not found" in every run. Retry in the background while the bag
+    # records, and once more after it stops (the nodes are still up: the container is
+    # stopped ~10 s later). Only a successful dump is written as YAML; otherwise the file
+    # starts with "ERROR:" (offline_metrics then uses the requested run/*.yaml).
+    dump_state = {}
+    dump_thread = threading.Thread(target=dump_parameters, args=(root, dump_state), daemon=True)
+    dump_thread.start()
     transient = {'history': 'keep_last', 'depth': 1, 'reliability': 'reliable', 'durability': 'transient_local'}
     qos = {'/tf_static': transient, cfg['topics']['costmap']: transient,
            resolved['experiment']['topics']['path']: transient, resolved['experiment']['topics']['actual_path']: transient}
@@ -78,6 +108,10 @@ def record_main():
         if child.poll() is None: child.send_signal(signal.SIGINT)
     signal.signal(signal.SIGINT, stop); signal.signal(signal.SIGTERM, stop)
     code = child.wait()
+    dump_state['_stop'] = True
+    dump_thread.join(timeout=5)
+    if not dump_thread.is_alive():  # never two writers on the same file
+        dump_parameters(root, dump_state, attempts=1)
     if (run/'reference_schedule.json').exists():
         shutil.copy2(run/'reference_schedule.json',root/'reference_schedule.json')
     # Final snapshot lists recorder metadata; missing topics are checked by the evaluator/checker.

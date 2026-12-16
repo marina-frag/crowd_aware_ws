@@ -32,8 +32,13 @@ class ReferenceTask(Node):
         # experiments: send the path only once the bag recorder subscribes, so the
         # recording contains the whole run from the start pose
         self.wait_for_recorder=self.declare_parameter('wait_for_recorder',False).value
+        # experiments: fixed simulator start time (0 = start as soon as ready). Without it the
+        # start depended on when the recorder subscribed (wall-clock startup), 2.8-15.8 s sim in
+        # step 3, so the two methods of a pair met the humans at different points of their walk.
+        self.start_sim_time=float(self.declare_parameter('start_sim_time',0.0).value)
+        self.start_logged=False
         self.sub=self.create_subscription(Odometry,odom,self.odom,10)
-        self.timer=self.create_timer(.2,self.tick)
+        self.timer=self.create_timer(.05,self.tick)
     def odom(self,msg):
         self.have_odom=msg.header.frame_id==self.frame
         if not (self.have_odom and self.sent):return
@@ -45,6 +50,13 @@ class ReferenceTask(Node):
         if self.sent or not self.have_odom or not self.client.server_is_ready():return
         if self.wait_for_recorder and not self.recorder_ready():return
         if self.retry_at is not None and self.get_clock().now()<self.retry_at:return
+        now=self.get_clock().now().nanoseconds*1e-9
+        if now<self.start_sim_time:return
+        if not self.start_logged:
+            self.start_logged=True
+            late=now-self.start_sim_time if self.start_sim_time>0 else 0.0
+            log=self.get_logger().warning if late>0.5 else self.get_logger().info
+            log(f'Reference start: sim t={now:.2f} s (target {self.start_sim_time:.2f} s, late {late:.2f} s)')
         if len(self.xy)<4 or len(self.xy)%2:raise ValueError('path_xy requires at least two points')
         path=Path();path.header.frame_id=self.frame;path.header.stamp=self.get_clock().now().to_msg()
         # RPP needs a dense path: with sparse waypoints the pruned start point

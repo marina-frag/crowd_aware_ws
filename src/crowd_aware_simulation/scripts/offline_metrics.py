@@ -820,7 +820,9 @@ def _params(bag_dir, names, node_key):
                 data = yaml.safe_load(path.read_text())
             except (OSError, PermissionError):
                 continue
-            for key, value in (data or {}).items():
+            if not isinstance(data, dict):  # e.g. 'ERROR: ...' from a failed parameter dump
+                continue
+            for key, value in data.items():
                 if key.rstrip('/').endswith(node_key) and 'ros__parameters' in value:
                     return value['ros__parameters']
     return None
@@ -912,7 +914,9 @@ class Collector:
         if len(fp) >= 6:
             xs, ys = fp[0::2], fp[1::2]
             return min(xs), max(xs), min(ys), max(ys)
-        return -0.103, 0.865, -0.327, 0.327
+        # No hard-coded fallback: a guessed footprint would silently use another robot model.
+        raise ValueError('shared_controller footprint missing from the run parameters; '
+                         'cannot compute footprint-based metrics')
 
     def results(self, start, duration, grid, extra):
         out = {}

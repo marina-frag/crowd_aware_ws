@@ -67,6 +67,7 @@ def load_evaluation(directory=None):
     cfg = json.loads((directory/'evaluation.json').read_text())
     for key in ('reference_radius_m', 'reference_motion_threshold_mps',
                 'duration_s', 'replay_start_sim_s', 'replay_max_lateness_s',
+                'autonomous_start_sim_s', 'autonomous_start_tolerance_s',
                 'minimum_coverage_fraction', 'stationary_threshold_mps', 'contact_rate_hz', 'contact_max_gap_s', 'contact_release_s'):
         if not math.isfinite(cfg[key]) or cfg[key] <= 0:
             raise ValueError(f'{key} must be positive and finite')
